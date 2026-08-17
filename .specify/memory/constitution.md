@@ -38,6 +38,14 @@ The following standards apply to all work in this project:
 - Documentation MUST reflect the current implementation for workflows, APIs, and operational assumptions.
 - Breaking changes MUST be identified, documented, and communicated before merge.
 
+## Accessibility and Responsive Design
+
+All user-facing features MUST be accessible and usable across supported device sizes and input methods. Interfaces MUST support keyboard navigation, clear focus states, semantic structure, sufficient contrast, and meaningful labels for controls and form fields. Content MUST remain understandable when zoomed or resized, and no critical workflow may depend on a mouse-only interaction.
+
+Responsive design is mandatory for all layouts that are intended to work across desktop, tablet, and mobile contexts. Interfaces MUST adapt without content loss, overlap, truncation of critical information, or inaccessible interaction states. Layouts MUST preserve usability and readability across supported breakpoints without creating inconsistent user experiences.
+
+Accessibility and responsiveness are not optional enhancements; they are part of the required quality bar for every user-facing change. Features that fail these standards MUST be revised before merge.
+
 ## Development Workflow
 
 The project workflow MUST follow these steps:
@@ -45,9 +53,10 @@ The project workflow MUST follow these steps:
 1. Clarify the requirement and expected user outcome before implementation begins.
 2. Write or update the relevant tests for the behavior being changed before the implementation is considered complete.
 3. Implement the smallest correct solution that matches the agreed design.
-4. Validate the change with the appropriate automated checks and review the result for UX and readability.
-5. Update documentation when behavior, contracts, or user flows change.
-6. Only merge changes that pass the project quality gate for testing, clarity, and consistency.
+4. Validate the change with the appropriate automated checks, including accessibility and responsive behavior where user interfaces are affected.
+5. Review the result for UX consistency, readability, and documentation quality before merge.
+6. Update documentation when behavior, contracts, or user flows change.
+7. Only merge changes that pass the project quality gate for testing, clarity, accessibility, responsiveness, and consistency.
 
 ## Governance
 
