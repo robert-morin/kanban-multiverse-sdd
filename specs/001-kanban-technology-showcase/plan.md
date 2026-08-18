@@ -18,7 +18,7 @@ The implementation will establish the API contract and canonical fixture first, 
   the iteration process.
 -->
 
-**Language/Version**: TypeScript 5.9.x on Node.js 24 LTS for both frontends; Java 21 with Spring Boot 4.1.x; Python 3.13 with Flask 3.1.x
+**Language/Version**: TypeScript 5.9.x on Node.js 24 LTS for both frontends; Java 21 with Spring Boot 3.3.3; Python 3.13 with Flask 3.1.x
 
 **Primary Dependencies**: Vite, React 19.x, Vue 3.x, Vitest, Testing Library, Playwright, axe-core, Spring Web/Validation, Flask, and pytest
 
@@ -142,7 +142,7 @@ README.md
 8. Add the executable pairing matrix, startup/readiness scripts, guaranteed cleanup, and Playwright coverage for all four frontend/backend combinations at desktop and mobile viewports.
 9. Run the final requirement traceability, Docker, accessibility, documentation, and success-criteria gates.
 
-Each step must leave its focused tests passing before the next step begins. Backend parity is an exit criterion before frontend pairing work starts. The pairing runner must start a fresh backend per matrix entry, allocate isolated ports, poll `GET /api/v1/health` with bounded retries, retry `503` responses containing `{"status":"not_ready"}` until seed initialization completes, treat `200` with `{"status":"ok"}` as ready, and report `500`, malformed responses, connection errors, or timeout as startup failures. It must pass runtime metadata configuration, capture logs, and clean up child processes and containers in a `finally` path. It must not depend on Docker Compose. Local CORS must allow only the configured frontend origins through `ALLOWED_ORIGINS`.
+Each step must leave its focused tests passing before the next step begins. Backend parity is an exit criterion before frontend pairing work starts. The pairing runner must start a fresh backend per matrix entry, allocate isolated ports, poll `GET /api/v1/health` with bounded retries, retry `503` responses containing `{"status":"not_ready"}` until seed initialization completes, treat `200` with `{"status":"ok"}` as ready, and report `500`, malformed responses, connection errors, or timeout as startup failures. It must pass runtime metadata configuration, capture logs, and clean up child processes and containers in a `finally` path. It must not depend on Docker Compose. Local CORS must allow only the configured frontend origins through `ALLOWED_ORIGINS`. Backend validation must reject missing, null, invalid, and wrongly typed mutation fields with the documented status and RFC 9457 problem-details shape. Fresh-process seed checks must verify exactly the five canonical tasks; mutation tests must use isolated backend processes or reset fixtures so extra test-created tasks cannot mask seed-reset failures.
 
 ### Pairing runner contract
 

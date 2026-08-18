@@ -47,9 +47,10 @@ def test_seed_parity(base_url):
     assert tasks.status_code == 200
     payload = tasks.json()
     expected = load_json(SEED_FIXTURE)["tasks"]
+    assert len(payload) == len(expected)
     expected_by_id = {task["id"]: task for task in expected}
     actual_by_id = {task["id"]: task for task in payload}
-    assert set(actual_by_id) >= set(expected_by_id)
+    assert set(actual_by_id) == set(expected_by_id)
     for task_id, exp in expected_by_id.items():
         actual = actual_by_id[task_id]
         assert actual["id"] == exp["id"]

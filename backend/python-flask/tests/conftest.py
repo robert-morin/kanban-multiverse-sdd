@@ -27,6 +27,7 @@ def client(service):
     from flask import Flask
 
     app = Flask(__name__)
+    app.config["ALLOWED_ORIGINS"] = "http://localhost:3000,http://localhost:3001"
     register_routes(app, service)
     app.config.update(TESTING=True)
     return app.test_client()

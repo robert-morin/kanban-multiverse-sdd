@@ -46,7 +46,7 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T011 [P] Create WorkflowState enum in backend/java-spring-boot/src/main/java/.../domain/WorkflowState.java with values: TO_DO, IN_PROGRESS, DONE
 - [x] T012 [P] Create TaskRepository interface and in-memory implementation in backend/java-spring-boot/src/main/java/.../repository/ to store and retrieve tasks, supporting create, read, update, delete operations
 - [x] T013 [P] Create TaskService in backend/java-spring-boot/src/main/java/.../service/TaskService.java implementing business logic for task CRUD, validation (title 1-200 chars, description max 2000 chars, tags max 50 chars each), state transitions, timestamp mutation (updatedAt is set to current UTC time on any accepted mutation), and new task ID generation with collision retry
-- [ ] T014 [P] Create TechnologyMetadata entity in backend/java-spring-boot/src/main/java/.../domain/TechnologyMetadata.java returning Spring Boot version, framework version (e.g., "Spring Boot 4.1.x"), and application version from runtime configuration
+- [x] T014 [P] Create TechnologyMetadata entity in backend/java-spring-boot/src/main/java/.../domain/TechnologyMetadata.java returning Spring Boot 3.3.3, framework name, and application version from runtime configuration
 - [x] T015 Create TaskController in backend/java-spring-boot/src/main/java/.../api/TaskController.java implementing REST endpoints: `GET /api/v1/health`, `GET /api/v1/metadata`, `GET /api/v1/board`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{id}`, `POST /api/v1/tasks`, `PUT /api/v1/tasks/{id}`, `DELETE /api/v1/tasks/{id}` with proper HTTP status codes and error responses per openapi.yaml
 - [x] T016 Implement health endpoint in backend/java-spring-boot/src/main/java/.../api/HealthController.java returning `{"status":"ok"}` with 200 when seed is loaded, or `{"status":"not_ready"}` with 503 while initializing
 - [x] T017 Create BootstrapService in backend/java-spring-boot/src/main/java/.../service/BootstrapService.java to load contracts/seed-tasks.json into TaskRepository on application startup
@@ -82,6 +82,15 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T041 Run contract tests against Flask backend: `pytest tests/contract/test_api_contract.py --backend-url http://localhost:5000` - all must pass (confirming identical behavior)
 - [x] T042 [P] Create backend performance smoke test in tests/contract/test_performance.py (pytest) measuring health, metadata, board, task list, create, update, move, and delete requests; each must complete in under 1,000 milliseconds on a warm local process, excluding builds and cold startup
 - [x] T043 Run performance smoke against both backends and document maximum latency per operation
+
+### Phase 2 Review Remediation
+
+- [x] T043a [P] Add Java request DTO validation and service state validation in backend/java-spring-boot/src/main/java/.../api/TaskController.java and backend/java-spring-boot/src/main/java/.../service/TaskService.java for missing, null, invalid, and wrongly typed workflow states
+- [x] T043b [P] Implement shared RFC 9457 problem-details error handling in backend/java-spring-boot/src/main/java/.../api/ and backend/python-flask/app/api/ for malformed JSON, unsupported media types, validation failures, not-found responses, and method-not-allowed responses
+- [x] T043c [P] Register ALLOWED_ORIGINS CORS handling in backend/java-spring-boot/src/main/java/.../config/ and backend/python-flask/app/ and add allowed-origin and disallowed-origin tests under the corresponding backend API test directories
+- [x] T043d [P] Add Flask mutation payload type validation in backend/python-flask/app/api/task_api.py and backend/python-flask/app/service/task_service.py for string, array, and workflow-state fields, with native API tests covering type mismatches
+- [x] T043e Create isolated fresh-process seed parity checks in tests/contract/test_api_contract.py and backend-specific seed tests requiring exactly the five canonical tasks and no mutation-created extras
+- [x] T043f Update Java runtime metadata configuration in backend/java-spring-boot/src/main/java/.../config/ and backend/java-spring-boot/src/main/resources/application.properties so the reported framework version is sourced from the running Spring Boot 3.3.3 configuration
 
 ---
 
@@ -244,7 +253,7 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [ ] T125 Configure frontend/typescript-vue/vite.config.ts and build to pass: `VITE_FRONTEND_NAME=Vue`, `VITE_FRONTEND_FRAMEWORK_VERSION=3.x`, `VITE_FRONTEND_APP_VERSION=1.0.0-preview`
 - [ ] T126 Update React MetadataDisplay to fetch backend metadata from `GET /api/v1/metadata` and display all six fields: frontend name, frontend framework version, frontend app version, backend name, backend framework version, backend app version
 - [ ] T127 Update Vue MetadataDisplay to fetch backend metadata identically to React and display all six fields
-- [ ] T128 Verify backend/java-spring-boot/.../api/MetadataController.java returns: `{ "name": "Spring Boot", "frameworkVersion": "4.1.x", "applicationVersion": "1.0.0-preview" }`
+- [ ] T128 Verify backend/java-spring-boot/.../api/MetadataController.java returns: `{ "name": "Spring Boot", "frameworkVersion": "3.3.3", "applicationVersion": "1.0.0-preview" }`
 - [ ] T129 Verify backend/python-flask/app/api/metadata_api.py returns identical JSON structure
 
 ### Pairing Matrix & E2E Test Infrastructure
@@ -378,9 +387,9 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ## Summary
 
-- **Total Tasks**: 163
-- **Phase 1**: 7 tasks
-- **Phase 2**: 36 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8)
+- **Total Tasks**: 170
+- **Phase 1**: 8 tasks
+- **Phase 2**: 42 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 6)
 - **Phase 3 (US1)**: 83 tasks (Frontend Shared: 6, React: 25, Vue: 25, Tests: 27)
 - **Phase 4 (US2)**: 8 tasks (React: 4, Vue: 4)
 - **Phase 5 (US3)**: 21 tasks (Dockerfiles/Config: 19, Pairing/E2E: 2)

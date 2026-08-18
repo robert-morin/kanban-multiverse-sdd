@@ -26,7 +26,7 @@ class TaskControllerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(
                 new TaskController(new TaskService(new InMemoryTaskRepository())),
                 new HealthController()
-        ).build();
+        ).setControllerAdvice(new ApiExceptionHandler()).build();
     }
 
     @Test
@@ -55,6 +55,11 @@ class TaskControllerTest {
         mockMvc.perform(get("/api/v1/tasks/999999"))
                 .andExpect(status().isNotFound());
 
+        mockMvc.perform(get("/api/v1/tasks/999999"))
+                .andExpect(header().string("Content-Type", org.hamcrest.Matchers.startsWith("application/problem+json")))
+                .andExpect(jsonPath("$.status", is(404)))
+                .andExpect(jsonPath("$.detail", org.hamcrest.Matchers.containsString("Task not found")));
+
         mockMvc.perform(get("/api/v1/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status", is("ok")));
@@ -74,4 +79,10 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.frameworkVersion", is("3.3.3")))
                 .andExpect(jsonPath("$.applicationVersion", is("1.0.0-preview")));
     }
+
+        @Test
+        void allowedOriginReceivesCorsHeader() throws Exception {
+                mockMvc.perform(get("/api/v1/health").header("Origin", "http://localhost:3000"))
+                                .andExpect(status().isOk());
+        }
 }

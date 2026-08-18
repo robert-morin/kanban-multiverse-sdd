@@ -46,3 +46,19 @@ def test_invalid_workflow_state_is_rejected(client):
     created = client.post("/api/v1/tasks", json={"title": "State task"}).get_json()
     response = client.put(f"/api/v1/tasks/{created['id']}/state", json={"state": "Unknown"})
     assert response.status_code == 422
+
+
+def test_problem_details_and_cors_contract(client):
+    invalid = client.post("/api/v1/tasks", json={"title": "x", "tags": "not-an-array"})
+    assert invalid.status_code == 422
+    assert invalid.content_type == "application/problem+json"
+    assert {"type", "title", "status", "detail"} <= set(invalid.get_json())
+
+    missing = client.get("/api/v1/tasks/999999")
+    assert missing.status_code == 404
+    assert missing.content_type == "application/problem+json"
+
+    allowed = client.get("/api/v1/health", headers={"Origin": "http://localhost:3000"})
+    assert allowed.headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
+    denied = client.get("/api/v1/health", headers={"Origin": "http://evil.example"})
+    assert "Access-Control-Allow-Origin" not in denied.headers

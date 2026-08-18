@@ -44,6 +44,7 @@ public class TaskService {
         Task existing = taskRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Task not found: " + id));
         validateTitle(title);
         validateDescription(description);
+        validateState(state);
         List<String> normalizedTags = normalizeTags(tags);
 
         existing.setTitle(title.trim());
@@ -55,6 +56,7 @@ public class TaskService {
     }
 
     public Task moveTask(long id, WorkflowState state) {
+            validateState(state);
         Task existing = taskRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Task not found: " + id));
         existing.setState(state);
         existing.setUpdatedAt(Instant.now());
@@ -91,6 +93,12 @@ public class TaskService {
     public static void validateDescription(String description) {
         if (description != null && description.length() > 2000) {
             throw new IllegalArgumentException("Description must be at most 2000 characters");
+        }
+    }
+
+    public static void validateState(WorkflowState state) {
+        if (state == null) {
+            throw new IllegalArgumentException("Workflow state is required");
         }
     }
 
