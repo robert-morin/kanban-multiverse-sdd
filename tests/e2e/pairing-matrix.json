@@ -1,0 +1,38 @@
+[
+  {
+    "name": "react-spring",
+    "frontendPath": "frontend/typescript-react",
+    "backendPath": "backend/java-spring-boot",
+    "frontendPort": 4173,
+    "backendPort": 8081,
+    "frontendName": "React",
+    "backendName": "Spring Boot"
+  },
+  {
+    "name": "react-flask",
+    "frontendPath": "frontend/typescript-react",
+    "backendPath": "backend/python-flask",
+    "frontendPort": 4174,
+    "backendPort": 8082,
+    "frontendName": "React",
+    "backendName": "Flask"
+  },
+  {
+    "name": "vue-spring",
+    "frontendPath": "frontend/typescript-vue",
+    "backendPath": "backend/java-spring-boot",
+    "frontendPort": 4175,
+    "backendPort": 8083,
+    "frontendName": "Vue",
+    "backendName": "Spring Boot"
+  },
+  {
+    "name": "vue-flask",
+    "frontendPath": "frontend/typescript-vue",
+    "backendPath": "backend/python-flask",
+    "frontendPort": 4176,
+    "backendPort": 8084,
+    "frontendName": "Vue",
+    "backendName": "Flask"
+  }
+]

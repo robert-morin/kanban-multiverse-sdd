@@ -1,0 +1,75 @@
+# Quickstart Validation Guide
+
+This guide validates the local kanban showcase after implementation. It intentionally tests the same behavior through all four frontend/backend pairings.
+
+## Prerequisites
+
+- Docker Desktop with Linux containers enabled.
+- Node.js 24 LTS and npm for frontend development.
+- Java 21 and Maven or the Maven wrapper for Spring Boot development.
+- Python 3.13 and `pytest` for Flask and contract tests.
+- Playwright browsers installed for the E2E suite.
+
+The supported ports and exact startup commands must be documented in the root README and each variant README. Use environment variables for `BACKEND_BASE_URL`, `FRONTEND_BASE_URL`, and frontend technology metadata rather than hard-coding pairing-specific client logic. The backend technology name and version must come from `GET /api/v1/metadata`.
+
+## Contract validation
+
+1. Start the Spring Boot backend from `backend/java-spring-boot`.
+2. Run `pytest tests/contract --backend-url http://localhost:<spring-port>`.
+3. Stop it, start Flask from `backend/python-flask`, and run the same command with the Flask port.
+4. Confirm that both runs pass seed parity from [contracts/seed-tasks.json](../../../contracts/seed-tasks.json), CRUD, movement, validation, tag, timestamp, metadata, not-found, method-not-allowed, and deletion cases defined by [openapi.yaml](contracts/openapi.yaml).
+
+Expected result: both backend implementations pass the same HTTP assertions and return the same resource fields, status semantics, and problem-details shape.
+
+## Frontend component validation
+
+From each frontend directory, run its documented install, typecheck, lint, unit, and production build commands. Confirm coverage for:
+
+- board/list representation of the same tasks;
+- board updated-date ordering and list normalized-title ordering;
+- modal create, edit, cancel, read-only fields, validation, tags, and delete confirmation;
+- loading, saving, empty, and backend-failure states;
+- keyboard movement alternative and focus behavior.
+
+## Four pairing validation
+
+Run the pairing runner four times, or use its matrix mode, setting the frontend and backend URLs for:
+
+1. React + Spring Boot
+2. React + Flask
+3. Vue + Spring Boot
+4. Vue + Flask
+
+For each pairing, use both a desktop viewport of at least `1280x720` and a mobile viewport of at least `375x667`. The script must:
+
+1. Verify the five canonical seed tasks and the displayed frontend/backend versions.
+2. Create a valid task in `To Do`.
+3. Reject a whitespace-only title and over-limit title/description.
+4. Edit title, description, state, and tags in the shared modal.
+5. Move a task by pointer drag-and-drop and by the accessible non-drag control.
+6. Move a task from `Done` back to an earlier state.
+7. Switch between board and list views and verify identity, fields, and ordering.
+8. Cancel an edit and verify saved data is unchanged.
+9. Cancel deletion, then confirm deletion.
+10. Simulate an unavailable backend and verify an actionable error without discarding unsaved modal input.
+11. Run an automated accessibility scan and assert no critical violations.
+
+Expected result: all four pairings complete the workflow with equivalent terminology, outcomes, error handling, and responsive behavior.
+
+The pairing runner reads `tests/e2e/pairing-matrix.json`. For each entry it starts a fresh backend, waits for `GET /api/v1/health` to return `{"status":"ok"}` with bounded retries, starts the frontend with `BACKEND_BASE_URL` and frontend metadata environment variables, waits for the frontend URL, runs Playwright, captures process logs, and cleans up child processes or containers in a `finally` path. Port collisions and startup failures must produce actionable diagnostics. Do not rely on Docker Compose.
+
+## Docker validation
+
+For each of the four variant directories:
+
+1. Run `docker build` using that directory's Dockerfile.
+2. Start the image with its documented port and configuration.
+3. Wait for the documented readiness endpoint or HTTP response.
+4. Run one contract or UI smoke request.
+5. Stop and remove the container.
+
+Expected result: every Dockerfile builds and starts only its own variant without relying on another variant's image or container definition.
+
+## Success gate
+
+The feature is ready only when the checks above pass, the canonical seed remains exact after every fresh backend startup, all four pairings work, and the relevant documentation matches the actual commands, ports, versions, and configuration.
