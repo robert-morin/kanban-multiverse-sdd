@@ -109,6 +109,7 @@ def register_routes(app, task_service: TaskService) -> None:
         data, error = json_object()
         if error:
             return error
+        assert data is not None
         validation_error = validate_create(data)
         if validation_error:
             return validation_error
@@ -126,6 +127,7 @@ def register_routes(app, task_service: TaskService) -> None:
         data, error = json_object()
         if error:
             return error
+        assert data is not None
         validation_error = validate_update(data)
         if validation_error:
             return validation_error
@@ -151,20 +153,16 @@ def register_routes(app, task_service: TaskService) -> None:
         data, error = json_object()
         if error:
             return error
+        assert data is not None
         if set(data) - {"state"}:
             return problem(400, "Malformed request", "Only the state field is allowed.")
         if "state" not in data:
-            validation_error = problem(422, "Validation failed", "state is required.")
-        elif data["state"] is None:
-            validation_error = problem(422, "Validation failed", "state must not be null.")
-        elif not isinstance(data["state"], str):
-            validation_error = problem(422, "Validation failed", "state must be a string.")
-        else:
-            validation_error = None
-        if validation_error:
-            return validation_error
+            return problem(422, "Validation failed", "state is required.")
+        state = data["state"]
+        if not isinstance(state, str):
+            return problem(422, "Validation failed", "state must be a string.")
         try:
-            moved = task_service.move_task(task_id, data["state"])
+            moved = task_service.move_task(task_id, state)
             return jsonify(moved.to_dict())
         except ValueError as exc:
             return problem(404, "Not found", str(exc)) if "Task not found" in str(exc) else problem(422, "Validation failed", str(exc))

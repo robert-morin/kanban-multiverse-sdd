@@ -67,20 +67,23 @@ def test_create_and_update_roundtrip(base_url):
     response = _post(f"{base_url}/api/v1/tasks", payload)
     assert response.status_code == 201, response.text
     created = response.json()
-    assert created["title"] == "New task"
-    assert created["state"] == "To Do"
-    assert created["tags"] == ["demo"]
+    try:
+        assert created["title"] == "New task"
+        assert created["state"] == "To Do"
+        assert created["tags"] == ["demo"]
 
-    updated = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
-        "title": "Updated task",
-        "description": "Updated description",
-        "state": "In Progress",
-        "tags": ["demo", "review"]
-    })
-    assert updated.status_code == 200, updated.text
-    data = updated.json()
-    assert data["title"] == "Updated task"
-    assert data["state"] == "In Progress"
+        updated = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
+            "title": "Updated task",
+            "description": "Updated description",
+            "state": "In Progress",
+            "tags": ["demo", "review"]
+        })
+        assert updated.status_code == 200, updated.text
+        data = updated.json()
+        assert data["title"] == "Updated task"
+        assert data["state"] == "In Progress"
+    finally:
+        _delete(f"{base_url}/api/v1/tasks/{created['id']}")
 
 
 def test_delete_task(base_url):
@@ -109,23 +112,54 @@ def test_validation_errors(base_url):
     assert_problem_details(blank_title)
 
     created = _post(f"{base_url}/api/v1/tasks", {"title": "Strict task"}).json()
-    update_unknown = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
-        "title": "Strict task", "description": "details", "state": "To Do", "tags": [], "unexpected": True
-    })
-    assert update_unknown.status_code in {400, 422}
-    assert_problem_details(update_unknown)
+    try:
+        update_unknown = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
+            "title": "Strict task", "description": "details", "state": "To Do", "tags": [], "unexpected": True
+        })
+        assert update_unknown.status_code == 400
+        assert_problem_details(update_unknown)
 
-    state_unknown = requests.put(
-        f"{base_url}/api/v1/tasks/{created['id']}/state",
-        json={"state": "Done", "unexpected": True},
-        timeout=10,
-    )
-    assert state_unknown.status_code in {400, 422}
-    assert_problem_details(state_unknown)
+        state_unknown = requests.put(
+            f"{base_url}/api/v1/tasks/{created['id']}/state",
+            json={"state": "Done", "unexpected": True},
+            timeout=10,
+        )
+        assert state_unknown.status_code == 400
+        assert_problem_details(state_unknown)
+    finally:
+        _delete(f"{base_url}/api/v1/tasks/{created['id']}")
 
     null_tag = _post(f"{base_url}/api/v1/tasks", {"title": "Null tag", "tags": [None]})
     assert null_tag.status_code == 422
     assert_problem_details(null_tag)
+
+    for payload in [
+        {"title": None},
+        {"title": "Task", "description": None},
+        {"title": "Task", "tags": None},
+    ]:
+        null_field = _post(f"{base_url}/api/v1/tasks", payload)
+        assert null_field.status_code == 422
+        assert_problem_details(null_field)
+
+    created = _post(f"{base_url}/api/v1/tasks", {"title": "Null update"}).json()
+    try:
+        for field in ["description", "tags", "state"]:
+            payload = {"title": "Null update", "description": "details", "state": "To Do", "tags": []}
+            payload[field] = None
+            null_field = _put(f"{base_url}/api/v1/tasks/{created['id']}", payload)
+            assert null_field.status_code == 422
+            assert_problem_details(null_field)
+
+        null_state = requests.put(
+            f"{base_url}/api/v1/tasks/{created['id']}/state",
+            json={"state": None},
+            timeout=10,
+        )
+        assert null_state.status_code == 422
+        assert_problem_details(null_state)
+    finally:
+        _delete(f"{base_url}/api/v1/tasks/{created['id']}")
 
     not_found = _get(f"{base_url}/api/v1/tasks/999999")
     assert not_found.status_code == 404
