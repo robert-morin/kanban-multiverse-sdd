@@ -1,0 +1,58 @@
+:root {
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-card: #eef3ff;
+  --color-primary: #2d6cdf;
+  --color-primary-strong: #1f4ea6;
+  --color-border: #dfe7f5;
+  --color-text: #122033;
+  --color-muted: #5d6d82;
+  --color-success: #1f8f5f;
+  --color-warning: #c57b10;
+  --color-danger: #c23535;
+  --color-todo: #dfe8ff;
+  --color-in-progress: #fff1d6;
+  --color-done: #dff4e8;
+  --font-sans: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --line-height-base: 1.5;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: var(--line-height-base);
+}
+
+body {
+  min-height: 100vh;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --space-8: 1.5rem;
+  }
+}

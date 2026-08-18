@@ -19,13 +19,13 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 **Checkpoint**: Contracts and fixtures are defined; both documented and validated against OpenAPI 3.1 semantics.
 
-- [ ] T001 Create root project structure per implementation plan in backend/, frontend/, tests/, contracts/, and scripts/
-- [ ] T002 Create contracts/seed-tasks.json with five canonical seed tasks (101, 205, 309, 412, 518) exactly matching spec.md business rules
-- [ ] T003 Create specs/001-kanban-technology-showcase/contracts/openapi.yaml with `/api/v1` endpoints: `GET /health`, `GET /metadata`, `GET /board`, `GET /tasks`, `GET /tasks/{id}`, `POST /tasks`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`, including request/response schemas, validation rules, error codes, and RFC 9457 problem details
-- [ ] T004 Validate OpenAPI 3.1 contract with `npx @redocly/cli lint specs/001-kanban-technology-showcase/contracts/openapi.yaml`
-- [ ] T005 Create backend project roots: backend/java-spring-boot/ with Maven structure and backend/python-flask/ with Python package structure
-- [ ] T006 [P] Create frontend project roots: frontend/typescript-react/ with Vite+React scaffolding and frontend/typescript-vue/ with Vite+Vue scaffolding
-- [ ] T007 [P] Create frontend/shared/ directory structure for styles/, fixtures/, and README.md documenting reusable presentation resources
+- [x] T001 Create root project structure per implementation plan in backend/, frontend/, tests/, contracts/, and scripts/
+- [x] T002 Create contracts/seed-tasks.json with five canonical seed tasks (101, 205, 309, 412, 518) exactly matching spec.md business rules
+- [x] T003 Create specs/001-kanban-technology-showcase/contracts/openapi.yaml with `/api/v1` endpoints: `GET /health`, `GET /metadata`, `GET /board`, `GET /tasks`, `GET /tasks/{id}`, `POST /tasks`, `PUT /tasks/{id}`, `DELETE /tasks/{id}`, including request/response schemas, validation rules, error codes, and RFC 9457 problem details
+- [x] T004 Validate OpenAPI 3.1 contract with `npx @redocly/cli lint specs/001-kanban-technology-showcase/contracts/openapi.yaml`
+- [x] T005 Create backend project roots: backend/java-spring-boot/ with Maven structure and backend/python-flask/ with Python package structure
+- [x] T006 [P] Create frontend project roots: frontend/typescript-react/ with Vite+React scaffolding and frontend/typescript-vue/ with Vite+Vue scaffolding
+- [x] T007 [P] Create frontend/shared/ directory structure for styles/, fixtures/, and README.md documenting reusable presentation resources
 
 ---
 
