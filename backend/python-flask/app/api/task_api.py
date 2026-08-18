@@ -11,6 +11,14 @@ bp = Blueprint("task_api", __name__)
 
 
 def register_routes(app, task_service: TaskService) -> None:
+    def json_object():
+        if not request.is_json:
+            return None, (jsonify({"error": "JSON request body is required"}), 415)
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return None, (jsonify({"error": "JSON object is required"}), 400)
+        return data, None
+
     @app.route("/api/v1/health", methods=["GET"])
     def health():
         return jsonify({"status": "ok"})
@@ -40,7 +48,9 @@ def register_routes(app, task_service: TaskService) -> None:
 
     @app.route("/api/v1/tasks", methods=["POST"]) 
     def create_task():
-        data = request.get_json(silent=True) or {}
+        data, error = json_object()
+        if error:
+            return error
         title = data.get("title", "")
         description = data.get("description", "")
         tags = data.get("tags", [])
@@ -52,7 +62,9 @@ def register_routes(app, task_service: TaskService) -> None:
 
     @app.route("/api/v1/tasks/<int:task_id>", methods=["PUT"]) 
     def update_task(task_id: int):
-        data = request.get_json(silent=True) or {}
+        data, error = json_object()
+        if error:
+            return error
         title = data.get("title", "")
         description = data.get("description", "")
         state = data.get("state", "To Do")
@@ -72,7 +84,9 @@ def register_routes(app, task_service: TaskService) -> None:
 
     @app.route("/api/v1/tasks/<int:task_id>/state", methods=["PUT"])
     def move_task(task_id: int):
-        data = request.get_json(silent=True) or {}
+        data, error = json_object()
+        if error:
+            return error
         try:
             moved = task_service.move_task(task_id, data["state"])
             return jsonify(moved.to_dict())

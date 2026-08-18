@@ -7,11 +7,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Random;
 
 @Service
@@ -52,14 +50,14 @@ public class TaskService {
         existing.setDescription(description == null ? "" : description);
         existing.setState(state);
         existing.setTags(normalizedTags);
-        existing.setUpdatedAt(nextUpdatedAt(existing.getUpdatedAt()));
+        existing.setUpdatedAt(Instant.now());
         return taskRepository.save(existing);
     }
 
     public Task moveTask(long id, WorkflowState state) {
         Task existing = taskRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Task not found: " + id));
         existing.setState(state);
-        existing.setUpdatedAt(nextUpdatedAt(existing.getUpdatedAt()));
+        existing.setUpdatedAt(Instant.now());
         return taskRepository.save(existing);
     }
 
@@ -79,14 +77,6 @@ public class TaskService {
             }
         }
         throw new IllegalStateException("Unable to generate unique task ID");
-    }
-
-    private Instant nextUpdatedAt(Instant current) {
-        Instant candidate = Instant.now();
-        while (!candidate.isAfter(current)) {
-            candidate = candidate.plusMillis(1);
-        }
-        return candidate;
     }
 
     public static void validateTitle(String title) {

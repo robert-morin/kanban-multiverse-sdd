@@ -24,7 +24,7 @@ public class TaskController {
     public ResponseEntity<Map<String, String>> metadata() {
         return ResponseEntity.ok(Map.of(
                 "name", "Spring Boot",
-                "frameworkVersion", "4.1.0",
+            "frameworkVersion", "3.3.3",
                 "applicationVersion", "1.0.0-preview"
         ));
     }

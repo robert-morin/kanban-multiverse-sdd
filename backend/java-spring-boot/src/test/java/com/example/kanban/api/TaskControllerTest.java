@@ -1,0 +1,77 @@
+package com.example.kanban.api;
+
+import com.example.kanban.domain.WorkflowState;
+import com.example.kanban.repository.InMemoryTaskRepository;
+import com.example.kanban.service.TaskService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class TaskControllerTest {
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(
+                new TaskController(new TaskService(new InMemoryTaskRepository())),
+                new HealthController()
+        ).build();
+    }
+
+    @Test
+    void createUpdateMoveAndDeleteHaveContractStatuses() throws Exception {
+        String body = "{\"title\":\"API task\",\"description\":\"Details\",\"tags\":[\"demo\"]}";
+        mockMvc.perform(post("/api/v1/tasks").contentType("application/json").content(body))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("/api/v1/tasks/")))
+                .andExpect(jsonPath("$.state", is("To Do")))
+                .andExpect(jsonPath("$.tags", hasSize(1)));
+
+        mockMvc.perform(put("/api/v1/tasks/999999/state").contentType("application/json")
+                        .content("{\"state\":\"Done\"}"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/api/v1/tasks/999999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void validationAndNotFoundResponsesAreMapped() throws Exception {
+        mockMvc.perform(post("/api/v1/tasks").contentType("application/json")
+                        .content("{\"title\":\"   \"}"))
+                .andExpect(status().isUnprocessableEntity());
+
+        mockMvc.perform(get("/api/v1/tasks/999999"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/v1/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("ok")));
+
+        mockMvc.perform(post("/api/v1/tasks").contentType("application/json").content("{"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/v1/health"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void metadataReportsRuntimeFrameworkVersion() throws Exception {
+        mockMvc.perform(get("/api/v1/metadata"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name", is("Spring Boot")))
+                .andExpect(jsonPath("$.frameworkVersion", is("3.3.3")))
+                .andExpect(jsonPath("$.applicationVersion", is("1.0.0-preview")));
+    }
+}

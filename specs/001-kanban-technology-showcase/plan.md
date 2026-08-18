@@ -161,7 +161,7 @@ Each step must leave its focused tests passing before the next step begins. Back
 | FR-003, FR-003a, FR-003b | React/Vue component tests and Playwright modal workflow tests, including cancel, read-only fields, save, and deletion confirmation. |
 | FR-004, FR-004b, FR-004c | Frontend ordering/state tests, pointer drag smoke test, keyboard movement test, and Done-to-earlier-state pairing test. |
 | FR-004d, FR-004e, FR-006, FR-007 | Shared frontend ordering fixtures plus board/list parity assertions in both frontend test suites and Playwright. |
-| FR-008, FR-008c, FR-008d | Backend startup seed parity, timestamp mutation, restart reset, and no-local-storage contract/E2E checks. |
+| FR-008, FR-008c, FR-008d | Backend startup seed parity, current-time timestamp mutation, restart reset, and no-local-storage contract/E2E checks. |
 | FR-009, FR-015 | Component tests, axe-core scans, keyboard-only Playwright flows, responsive desktop/mobile runs, and failure-state tests. |
 | FR-010 through FR-014f | Repository structure checks, Docker smoke tests, OpenAPI contract tests, metadata assertions, and all four pairing runs. |
 | FR-016, FR-016a, SC-005, SC-006, SC-007 | CI/test-runner matrix covering every backend/frontend pairing, required edge cases, view modes, and keyboard workflow. |

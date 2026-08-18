@@ -44,6 +44,7 @@ class TaskService:
             raise ValueError(f"Task not found: {task_id}")
         self.validate_title(title)
         self.validate_description(description)
+        self.validate_state(state)
         normalized_tags = self.normalize_tags(tags or [])
         task.title = title.strip()
         task.description = description or ""
@@ -56,6 +57,7 @@ class TaskService:
         task = self.repository.find_by_id(task_id)
         if task is None:
             raise ValueError(f"Task not found: {task_id}")
+        self.validate_state(state)
         task.state = state
         task.updated_at = self._utc_now_iso()
         return self.repository.save(task)
@@ -78,6 +80,11 @@ class TaskService:
     def validate_description(description: str) -> None:
         if description is not None and len(str(description)) > 2000:
             raise ValueError("Description must be at most 2000 characters")
+
+    @staticmethod
+    def validate_state(state: str) -> None:
+        if state not in {WorkflowState.TO_DO.value, WorkflowState.IN_PROGRESS.value, WorkflowState.DONE.value}:
+            raise ValueError("Invalid workflow state")
 
     @staticmethod
     def normalize_tags(tags: List[str]) -> List[str]:
@@ -109,3 +116,4 @@ class TaskService:
     def _utc_now_iso() -> str:
         from datetime import datetime, timezone
         return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+

@@ -45,15 +45,15 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T010 [P] Create Task domain entity in backend/java-spring-boot/src/main/java/.../domain/Task.java with fields: id (immutable), title, description, state, createdAt, updatedAt, tags, and validation annotations
 - [x] T011 [P] Create WorkflowState enum in backend/java-spring-boot/src/main/java/.../domain/WorkflowState.java with values: TO_DO, IN_PROGRESS, DONE
 - [x] T012 [P] Create TaskRepository interface and in-memory implementation in backend/java-spring-boot/src/main/java/.../repository/ to store and retrieve tasks, supporting create, read, update, delete operations
-- [x] T013 [P] Create TaskService in backend/java-spring-boot/src/main/java/.../service/TaskService.java implementing business logic for task CRUD, validation (title 1-200 chars, description max 2000 chars, tags max 50 chars each), state transitions, timestamp mutation (updatedAt changes on any mutation), and new task ID generation with collision retry
+- [x] T013 [P] Create TaskService in backend/java-spring-boot/src/main/java/.../service/TaskService.java implementing business logic for task CRUD, validation (title 1-200 chars, description max 2000 chars, tags max 50 chars each), state transitions, timestamp mutation (updatedAt is set to current UTC time on any accepted mutation), and new task ID generation with collision retry
 - [ ] T014 [P] Create TechnologyMetadata entity in backend/java-spring-boot/src/main/java/.../domain/TechnologyMetadata.java returning Spring Boot version, framework version (e.g., "Spring Boot 4.1.x"), and application version from runtime configuration
 - [x] T015 Create TaskController in backend/java-spring-boot/src/main/java/.../api/TaskController.java implementing REST endpoints: `GET /api/v1/health`, `GET /api/v1/metadata`, `GET /api/v1/board`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{id}`, `POST /api/v1/tasks`, `PUT /api/v1/tasks/{id}`, `DELETE /api/v1/tasks/{id}` with proper HTTP status codes and error responses per openapi.yaml
 - [x] T016 Implement health endpoint in backend/java-spring-boot/src/main/java/.../api/HealthController.java returning `{"status":"ok"}` with 200 when seed is loaded, or `{"status":"not_ready"}` with 503 while initializing
 - [x] T017 Create BootstrapService in backend/java-spring-boot/src/main/java/.../service/BootstrapService.java to load contracts/seed-tasks.json into TaskRepository on application startup
 - [x] T018 Configure backend/java-spring-boot/src/main/resources/application.properties with local port, ALLOWED_ORIGINS CORS configuration for frontend origins, and logging levels
-- [ ] T019 [P] Create unit tests in backend/java-spring-boot/src/test/java/.../service/TaskServiceTest.java covering: title validation (blank, 1-200 chars), description bounds, tag bounds and uniqueness (case-insensitive), workflow state transitions, ID immutability, timestamp updates, and seed data initialization
-- [ ] T020 [P] Create integration tests in backend/java-spring-boot/src/test/java/.../api/TaskControllerTest.java covering: 200/201/204 responses, 400 (malformed), 422 (invalid fields), 404 (not found), 405 (method not allowed), request/response field matching openapi.yaml, and metadata accuracy
-- [ ] T021 Create seed comparison test in backend/java-spring-boot/src/test/java/.../integration/SeedParityTest.java comparing all five seed tasks field-by-field against contracts/seed-tasks.json: exact title, description, state, timestamps, and tags
+- [x] T019 [P] Create unit tests in backend/java-spring-boot/src/test/java/.../service/TaskServiceTest.java covering: title validation (blank, 1-200 chars), description bounds, tag bounds and uniqueness (case-insensitive), workflow state transitions, ID immutability, timestamp updates, and seed data initialization
+- [x] T020 [P] Create integration tests in backend/java-spring-boot/src/test/java/.../api/TaskControllerTest.java covering: 200/201/204 responses, 400 (malformed), 422 (invalid fields), 404 (not found), 405 (method not allowed), request/response field matching openapi.yaml, and metadata accuracy
+- [x] T021 Create seed comparison test in backend/java-spring-boot/src/test/java/.../integration/SeedParityTest.java comparing all five seed tasks field-by-field against contracts/seed-tasks.json: exact title, description, state, timestamps, and tags
 
 ### Flask Backend Implementation
 
@@ -68,9 +68,9 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T030 Implement health endpoint in backend/python-flask/app/api/health_api.py returning `{"status":"ok"}` or `{"status":"not_ready"}` with appropriate status codes
 - [x] T031 Create BootstrapService in backend/python-flask/app/service/bootstrap_service.py to load contracts/seed-tasks.json into TaskRepository on app initialization
 - [x] T032 Configure backend/python-flask/.env and backend/python-flask/config.py with local port, ALLOWED_ORIGINS CORS configuration, and logging
-- [ ] T033 [P] Create unit tests in backend/python-flask/tests/test_task_service.py covering validation, transitions, ID immutability, timestamps, and seed initialization
-- [ ] T034 [P] Create integration tests in backend/python-flask/tests/test_task_api.py covering HTTP status codes, field validation, request/response matching openapi.yaml, and metadata accuracy
-- [ ] T035 Create seed comparison test in backend/python-flask/tests/test_seed_parity.py comparing all five seed tasks against contracts/seed-tasks.json
+- [x] T033 [P] Create unit tests in backend/python-flask/tests/test_task_service.py covering validation, transitions, ID immutability, timestamps, and seed initialization
+- [x] T034 [P] Create integration tests in backend/python-flask/tests/test_task_api.py covering HTTP status codes, field validation, request/response matching openapi.yaml, and metadata accuracy
+- [x] T035 Create seed comparison test in backend/python-flask/tests/test_seed_parity.py comparing all five seed tasks against contracts/seed-tasks.json
 
 ### Shared Backend Contract Tests
 
