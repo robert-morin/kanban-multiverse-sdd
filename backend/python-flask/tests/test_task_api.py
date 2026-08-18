@@ -42,6 +42,30 @@ def test_validation_and_not_found_statuses(client):
     assert client.post("/api/v1/health").status_code == 405
 
 
+def test_mutation_body_and_null_field_contract(client):
+    for method, path in [
+        ("post", "/api/v1/tasks"),
+        ("put", "/api/v1/tasks/101"),
+        ("put", "/api/v1/tasks/101/state"),
+    ]:
+        missing = getattr(client, method)(path)
+        assert missing.status_code == 400
+        assert missing.content_type == "application/problem+json"
+
+        unsupported = getattr(client, method)(path, data="{}", content_type="text/plain")
+        assert unsupported.status_code == 415
+        assert unsupported.content_type == "application/problem+json"
+
+    for payload in [
+        {"title": "Null description", "description": None},
+        {"title": "Null tags", "tags": None},
+        {"title": "Null element", "tags": [None]},
+    ]:
+        response = client.post("/api/v1/tasks", json=payload)
+        assert response.status_code == 422
+        assert response.content_type == "application/problem+json"
+
+
 def test_invalid_workflow_state_is_rejected(client):
     created = client.post("/api/v1/tasks", json={"title": "State task"}).get_json()
     response = client.put(f"/api/v1/tasks/{created['id']}/state", json={"state": "Unknown"})

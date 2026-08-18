@@ -24,6 +24,8 @@ def problem(status: int, title: str, detail: str):
 
 def register_routes(app, task_service: TaskService) -> None:
     def json_object():
+        if not request.get_data(cache=True):
+            return None, problem(400, "Malformed request", "Request body is required.")
         if not request.is_json:
             return None, problem(415, "Unsupported media type", "Requests must use application/json.")
         data = request.get_json(silent=True)

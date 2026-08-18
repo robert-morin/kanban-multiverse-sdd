@@ -102,6 +102,9 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T043o [P] Extend shared contract tests to assert RFC 9457 content type and required `type`, `title`, `status`, and `detail` fields for HTTP 404, 405, and 415 responses, verify disallowed origins receive no CORS allow-origin header, verify allowed OPTIONS preflight responses include the configured origin and allowed methods/headers, and clean up every task created by the test suite or use an isolated fresh backend fixture
 - [x] T043p Remove the Java `TaskController` test fallback constructor and update standalone tests to inject `ApplicationProperties` explicitly; require full-context metadata tests to remain green so runtime property binding cannot be masked
 - [x] T043q Remove the unreachable Flask state-movement `KeyError` branch and ensure missing state, invalid state, missing task, and service validation errors all return HTTP 422/404 as appropriate with `application/problem+json` and complete RFC 9457 fields
+- [x] T043r [P] Align missing-body handling across both backends and shared contract tests: mutation requests with no body MUST return HTTP 400 `application/problem+json`, while requests with a non-JSON content type MUST return HTTP 415
+- [x] T043s [P] Strengthen Flask service-layer validation and native tests so explicit null descriptions/tags and null tag elements raise validation errors instead of being defaulted or discarded
+- [x] T043t [P] Tighten shared contract assertions so unknown fields on create, update, and state movement require exactly HTTP 400, and add direct null-field parity cases for title, description, tags, state, and tag elements
 
 ---
 
@@ -398,9 +401,9 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ## Summary
 
-- **Total Tasks**: 181
+- **Total Tasks**: 184
 - **Phase 1**: 8 tasks
-- **Phase 2**: 53 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 17)
+- **Phase 2**: 56 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 20)
 - **Phase 3 (US1)**: 83 tasks (Frontend Shared: 6, React: 25, Vue: 25, Tests: 27)
 - **Phase 4 (US2)**: 8 tasks (React: 4, Vue: 4)
 - **Phase 5 (US3)**: 21 tasks (Dockerfiles/Config: 19, Pairing/E2E: 2)

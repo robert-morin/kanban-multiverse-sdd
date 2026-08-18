@@ -19,6 +19,23 @@ def test_create_validates_fields_and_defaults(service):
         service.create_task("Valid", tags=["x" * 51])
     with pytest.raises(ValueError, match="Duplicate"):
         service.create_task("Valid", tags=["demo", "Demo"])
+    with pytest.raises(ValueError, match="Description.*null"):
+        service.create_task("Valid", None)
+    with pytest.raises(ValueError, match="Tags.*null"):
+        service.create_task("Valid", tags=None)
+    with pytest.raises(ValueError, match="Tag.*null"):
+        service.create_task("Valid", tags=[None])
+
+
+def test_mutation_validation_rejects_null_values(service):
+    task = service.create_task("Mutable")
+
+    with pytest.raises(ValueError, match="Description.*null"):
+        service.update_task(task.id, "Mutable", None, WorkflowState.TO_DO.value, [])
+    with pytest.raises(ValueError, match="Tags.*null"):
+        service.update_task(task.id, "Mutable", "details", WorkflowState.TO_DO.value, None)
+    with pytest.raises(ValueError, match="Tag.*null"):
+        service.update_task(task.id, "Mutable", "details", WorkflowState.TO_DO.value, [None])
 
 
 def test_state_transitions_update_timestamp_and_preserve_id(service):

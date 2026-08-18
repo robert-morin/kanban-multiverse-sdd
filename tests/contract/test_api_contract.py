@@ -100,7 +100,7 @@ def test_validation_errors(base_url):
     assert_problem_details(bad)
 
     unknown = _post(f"{base_url}/api/v1/tasks", {"title": "valid", "unexpected": True})
-    assert unknown.status_code in {400, 422}
+    assert unknown.status_code == 400
     assert_problem_details(unknown)
 
     missing_title = _post(f"{base_url}/api/v1/tasks", {"description": "details", "tags": []})
@@ -144,12 +144,18 @@ def test_validation_errors(base_url):
 
     created = _post(f"{base_url}/api/v1/tasks", {"title": "Null update"}).json()
     try:
-        for field in ["description", "tags", "state"]:
+        for field in ["title", "description", "tags", "state"]:
             payload = {"title": "Null update", "description": "details", "state": "To Do", "tags": []}
             payload[field] = None
             null_field = _put(f"{base_url}/api/v1/tasks/{created['id']}", payload)
             assert null_field.status_code == 422
             assert_problem_details(null_field)
+
+        null_tag_element = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
+            "title": "Null update", "description": "details", "state": "To Do", "tags": [None]
+        })
+        assert null_tag_element.status_code == 422
+        assert_problem_details(null_tag_element)
 
         null_state = requests.put(
             f"{base_url}/api/v1/tasks/{created['id']}/state",
@@ -177,6 +183,25 @@ def test_validation_errors(base_url):
     )
     assert unsupported.status_code == 415
     assert_problem_details(unsupported)
+
+    for method, path in [
+        ("post", f"{base_url}/api/v1/tasks"),
+        ("put", f"{base_url}/api/v1/tasks/101"),
+        ("put", f"{base_url}/api/v1/tasks/101/state"),
+    ]:
+        missing_body = requests.request(method, path, timeout=10)
+        assert missing_body.status_code == 400
+        assert_problem_details(missing_body)
+
+        non_json = requests.request(
+            method,
+            path,
+            data="{}",
+            headers={"Content-Type": "text/plain"},
+            timeout=10,
+        )
+        assert non_json.status_code == 415
+        assert_problem_details(non_json)
 
     preflight = requests.options(
         f"{base_url}/api/v1/tasks",
