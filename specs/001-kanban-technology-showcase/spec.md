@@ -83,11 +83,11 @@ As a developer learning or comparing technologies, I want each frontend and back
 
 	| ID | Title | Description | State | Created At | Updated At | Tags |
 	|---:|---|---|---|---|---|---|
-	| 101 | Plan release | Prepare the local release checklist. | To Do | 2026-01-10T09:00:00Z | 2026-01-10T09:00:00Z | planning, release |
-	| 205 | Fix login bug | Reproduce and resolve the sample login issue. | In Progress | 2026-01-11T09:00:00Z | 2026-01-12T14:30:00Z | Bug, frontend |
-	| 309 | Write documentation | Document the local setup and API workflow. | Done | 2026-01-09T12:00:00Z | 2026-01-13T16:00:00Z | docs |
-	| 412 | Review API contract | Compare both backend responses against the shared contract. | To Do | 2026-01-12T08:00:00Z | 2026-01-12T08:00:00Z | backend, API |
-	| 518 | Prepare demo | Prepare a short technology comparison walkthrough. | In Progress | 2026-01-13T10:00:00Z | 2026-01-13T10:00:00Z | demo |
+	| 101 | Plan release | Prepare the local release checklist. | To Do | 2026-01-10T09:00:00.000Z | 2026-01-10T09:00:00.000Z | planning, release |
+	| 205 | Fix login bug | Reproduce and resolve the sample login issue. | In Progress | 2026-01-11T09:00:00.000Z | 2026-01-12T14:30:00.000Z | Bug, frontend |
+	| 309 | Write documentation | Document the local setup and API workflow. | Done | 2026-01-09T12:00:00.000Z | 2026-01-13T16:00:00.000Z | docs |
+	| 412 | Review API contract | Compare both backend responses against the shared contract. | To Do | 2026-01-12T08:00:00.000Z | 2026-01-12T08:00:00.000Z | backend, API |
+	| 518 | Prepare demo | Prepare a short technology comparison walkthrough. | In Progress | 2026-01-13T10:00:00.000Z | 2026-01-13T10:00:00.000Z | demo |
 
 - New tasks are created in the `To Do` workflow state.
 - Cancelling an edit modal leaves the saved task unchanged; unsaved modal values do not need to be restored when the modal is reopened.
@@ -177,5 +177,5 @@ As a developer learning or comparing technologies, I want each frontend and back
 - Both backend implementations implement the same REST API contract, which will be documented in the project documentation before implementation is complete.
 - The API does not rely on server-side ordering; each frontend applies the documented board and list ordering rules.
 - Authentication, authorization, real-time collaboration, notifications, task assignment, attachments, search, filtering, and advanced reporting are out of scope for this version.
-- Container definitions are provided for local demonstration. Docker Compose and other orchestration definitions are out of scope for this version.
+- Container definitions are provided for local demonstration. Production/container orchestration such as Docker Compose or Kubernetes is out of scope for this version; test-runner orchestration of local processes and containers is required for the four-pairing validation matrix.
 - The project documentation will identify compatible runtime versions, the supported way to run each variant, each exposed local port, and each startup command.

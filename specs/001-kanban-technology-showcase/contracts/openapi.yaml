@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Kanban Multiverse API
   version: 1.0.0
-  description: Shared local REST contract implemented by the Spring Boot and Flask variants.
+  description: Shared local REST contract implemented by the Spring Boot and Flask variants. Mutation requests with malformed JSON, a missing body, null, an array, or the wrong top-level shape return 400. Valid objects with invalid field values return 422. Unsupported or missing JSON content types return 415. Backends allow only configured local frontend origins through ALLOWED_ORIGINS.
   contact:
     name: Kanban Multiverse local showcase
 servers:
@@ -16,6 +16,12 @@ paths:
       responses:
         '200':
           description: Backend is ready to serve requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Backend is running but seed initialization is not complete.
           content:
             application/json:
               schema:
@@ -207,7 +213,7 @@ components:
       properties:
         status:
           type: string
-          enum: [ok]
+          enum: [ok, not_ready]
     WorkflowState:
       type: string
       enum: [To Do, In Progress, Done]
@@ -296,14 +302,17 @@ components:
     BackendMetadata:
       type: object
       additionalProperties: false
-      required: [name, version]
+      required: [name, frameworkVersion, applicationVersion]
       properties:
         name:
           type: string
           description: Backend technology name, for example Spring Boot or Flask.
-        version:
+        frameworkVersion:
           type: string
-          description: Actual backend framework/application version used by the running variant.
+          description: Actual backend framework version used by the running variant.
+        applicationVersion:
+          type: string
+          description: Version of the Kanban Multiverse application variant.
     Board:
       type: object
       additionalProperties: false
@@ -319,6 +328,7 @@ components:
             $ref: '#/components/schemas/Task'
     Problem:
       type: object
+      additionalProperties: false
       required: [type, title, status, detail]
       properties:
         type:
@@ -333,15 +343,19 @@ components:
         errors:
           type: array
           items:
-            type: object
-            required: [pointer, code, message]
-            properties:
-              pointer:
-                type: string
-              code:
-                type: string
-              message:
-                type: string
+            $ref: '#/components/schemas/ErrorDetail'
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [pointer, code, message]
+      properties:
+        pointer:
+          type: string
+          description: JSON Pointer to the invalid request field; use an empty string for a request-level error.
+        code:
+          type: string
+        message:
+          type: string
   responses:
     BadRequest:
       description: Malformed JSON or invalid request shape.

@@ -48,11 +48,13 @@ Frontend runtime metadata shown in both views:
 | Field | Type | Rules |
 |---|---|---|
 | `frontendName` | string | Actual running frontend variant, such as `React`. |
-| `frontendVersion` | string | Actual package/application version. |
+| `frontendFrameworkVersion` | string | Actual frontend framework version. |
+| `frontendApplicationVersion` | string | Version of the Kanban Multiverse frontend variant. |
 | `backendName` | string | Actual connected backend variant, such as `Spring Boot`. |
-| `backendVersion` | string | Actual backend version. |
+| `backendFrameworkVersion` | string | Actual backend framework version. |
+| `backendApplicationVersion` | string | Version of the Kanban Multiverse backend variant. |
 
-Metadata is configuration supplied by the running variant, not a hard-coded generic label. It may be exposed by a backend metadata/readiness endpoint or response headers, as documented by the contract implementation.
+Metadata is configuration supplied by the running variant, not a hard-coded generic label. Backend framework/application values come from `GET /api/v1/metadata`; frontend framework/application values come from build-time runtime configuration.
 
 ## Canonical seed
 

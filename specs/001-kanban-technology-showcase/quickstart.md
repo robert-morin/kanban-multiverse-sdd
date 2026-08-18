@@ -10,7 +10,7 @@ This guide validates the local kanban showcase after implementation. It intentio
 - Python 3.13 and `pytest` for Flask and contract tests.
 - Playwright browsers installed for the E2E suite.
 
-The supported ports and exact startup commands must be documented in the root README and each variant README. Use environment variables for `BACKEND_BASE_URL`, `FRONTEND_BASE_URL`, and frontend technology metadata rather than hard-coding pairing-specific client logic. The backend technology name and version must come from `GET /api/v1/metadata`.
+The supported ports and exact startup commands must be documented in the root README and each variant README. Use environment variables for `BACKEND_BASE_URL`, `FRONTEND_BASE_URL`, `ALLOWED_ORIGINS`, and frontend framework/application metadata rather than hard-coding pairing-specific client logic. Backend framework/application metadata must come from `GET /api/v1/metadata`.
 
 ## Contract validation
 
@@ -56,7 +56,16 @@ For each pairing, use both a desktop viewport of at least `1280x720` and a mobil
 
 Expected result: all four pairings complete the workflow with equivalent terminology, outcomes, error handling, and responsive behavior.
 
-The pairing runner reads `tests/e2e/pairing-matrix.json`. For each entry it starts a fresh backend, waits for `GET /api/v1/health` to return `{"status":"ok"}` with bounded retries, starts the frontend with `BACKEND_BASE_URL` and frontend metadata environment variables, waits for the frontend URL, runs Playwright, captures process logs, and cleans up child processes or containers in a `finally` path. Port collisions and startup failures must produce actionable diagnostics. Do not rely on Docker Compose.
+The pairing runner reads `tests/e2e/pairing-matrix.json`. For each entry it starts a fresh backend and polls `GET /api/v1/health`. A `503` response with `{"status":"not_ready"}` is retried until seed initialization completes; a `200` response with `{"status":"ok"}` permits testing. A `500` response, malformed health response, connection error, or 60-second timeout is a startup failure with actionable diagnostics. The runner then starts the frontend with `BACKEND_BASE_URL`, `ALLOWED_ORIGINS`, and frontend metadata environment variables, waits for the frontend URL, runs Playwright, captures process logs under `test-results/<pairing>/`, and cleans up child processes or containers in a `finally` path. Port collisions and startup failures must produce actionable diagnostics.
+
+Runner interface:
+
+- `scripts/run-pairing-tests.ps1 -Pairing <name>` runs one matrix entry.
+- `scripts/run-pairing-tests.ps1 -All` runs all four entries and prints a result summary.
+- Exit code `0` means all requested stages pass; nonzero means startup, readiness, smoke, or browser validation failed.
+- Readiness timeout is 60 seconds per process. `-KeepProcesses` is available for local debugging only.
+
+Local CORS must allow only the configured frontend origin or origins supplied through `ALLOWED_ORIGINS`; browser pairing tests must verify a configured origin succeeds.
 
 ## Docker validation
 
@@ -72,4 +81,4 @@ Expected result: every Dockerfile builds and starts only its own variant without
 
 ## Success gate
 
-The feature is ready only when the checks above pass, the canonical seed remains exact after every fresh backend startup, all four pairings work, and the relevant documentation matches the actual commands, ports, versions, and configuration.
+The feature is ready only when the checks above pass, the canonical seed remains exact after every fresh backend startup, all four pairings work, each backend smoke operation stays below the 1,000 millisecond threshold on a warm local process, frontend readiness stays below 60 seconds, and the relevant documentation matches the actual commands, ports, versions, CORS configuration, and configuration.

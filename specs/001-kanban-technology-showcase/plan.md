@@ -30,9 +30,9 @@ The implementation will establish the API contract and canonical fixture first, 
 
 **Project Type**: Multi-variant local web application showcase
 
-**Performance Goals**: Interactive local workflows should remain responsive for the five-task seed board; page/API operations should complete within 1 second under normal local conditions; no production-scale throughput target
+**Performance Goals**: A lightweight smoke check must verify that each backend's health, metadata, board, list, create, update, move, and delete requests complete in under 1 second individually on the local host, excluding Docker image build time. Frontend readiness must complete within 60 seconds; no production-scale throughput target.
 
-**Constraints**: No hosted service, accounts, collaboration, database, browser-local source of truth, Docker Compose, server-side collection ordering, or frontend/backend-specific API branches; each variant must build and run independently
+**Constraints**: No hosted service, accounts, collaboration, database, browser-local source of truth, production/container orchestration such as Docker Compose or Kubernetes, server-side collection ordering, or frontend/backend-specific API branches; test-runner orchestration of local processes and containers is required; each variant must build and run independently
 
 **Scale/Scope**: One local user, one board, exactly three fixed states, five seed tasks, four frontend/backend pairings, two views, and one shared edit modal
 
@@ -88,7 +88,7 @@ backend/
 frontend/
 ├── shared/
 │   ├── styles/
-│   ├── fixtures/
+│   ├── fixtures/              # Derived UI/order fixtures only
 │   └── README.md
 ├── typescript-react/
 │   ├── src/components/
@@ -107,7 +107,7 @@ frontend/
 
 tests/
 ├── contract/
-│   ├── fixtures/
+│   ├── fixtures/              # Request-specific cases, not canonical seed copies
 │   └── test_api_contract.py
 ├── e2e/
 │   ├── fixtures/
@@ -128,7 +128,7 @@ contracts/
 README.md
 ```
 
-**Structure Decision**: Use four isolated variant directories required by the showcase. Share only technology-neutral presentation assets, canonical fixtures, documentation, and executable tests. Keep domain and transport implementations inside each backend, and keep API clients plus view state inside each frontend so the technology comparison remains genuine while behavior is verified through the contract.
+**Structure Decision**: Use four isolated variant directories required by the showcase. The root `contracts/seed-tasks.json` is the only authoritative seed fixture. `tests/contract/fixtures` contains request-specific cases, and `frontend/shared/fixtures` contains derived UI/order fixtures; neither may maintain an independent seed copy. Share only technology-neutral presentation assets, canonical fixtures, documentation, and executable tests. Keep domain and transport implementations inside each backend, and keep API clients plus view state inside each frontend so the technology comparison remains genuine while behavior is verified through the contract.
 
 ## Implementation Sequence
 
@@ -142,7 +142,16 @@ README.md
 8. Add the executable pairing matrix, startup/readiness scripts, guaranteed cleanup, and Playwright coverage for all four frontend/backend combinations at desktop and mobile viewports.
 9. Run the final requirement traceability, Docker, accessibility, documentation, and success-criteria gates.
 
-Each step must leave its focused tests passing before the next step begins. Backend parity is an exit criterion before frontend pairing work starts. The pairing runner must start a fresh backend per matrix entry, allocate isolated ports, poll `GET /api/v1/health` with bounded retries, pass runtime metadata configuration, capture logs, and clean up child processes and containers in a `finally` path. It must not depend on Docker Compose.
+Each step must leave its focused tests passing before the next step begins. Backend parity is an exit criterion before frontend pairing work starts. The pairing runner must start a fresh backend per matrix entry, allocate isolated ports, poll `GET /api/v1/health` with bounded retries, retry `503` responses containing `{"status":"not_ready"}` until seed initialization completes, treat `200` with `{"status":"ok"}` as ready, and report `500`, malformed responses, connection errors, or timeout as startup failures. It must pass runtime metadata configuration, capture logs, and clean up child processes and containers in a `finally` path. It must not depend on Docker Compose. Local CORS must allow only the configured frontend origins through `ALLOWED_ORIGINS`.
+
+### Pairing runner contract
+
+- `scripts/run-pairing-tests.ps1 -Pairing <name>` runs one matrix entry; `-All` runs all four entries.
+- The command returns exit code `0` only when startup, readiness, smoke, and Playwright checks pass; any failure returns a nonzero exit code.
+- Logs and Playwright artifacts are written under `test-results/<pairing>/`.
+- A 60-second readiness timeout is enforced for each backend and frontend. Backend `503`/`not_ready` responses are retried during this window; `500` responses and malformed health responses fail the stage with diagnostics.
+- Child processes and containers are stopped on both success and failure; `-KeepProcesses` is optional for local debugging only.
+- The final output summarizes every pairing and identifies failed startup, readiness, smoke, or browser stages.
 
 ## Requirement-to-Test Traceability
 
@@ -156,6 +165,22 @@ Each step must leave its focused tests passing before the next step begins. Back
 | FR-009, FR-015 | Component tests, axe-core scans, keyboard-only Playwright flows, responsive desktop/mobile runs, and failure-state tests. |
 | FR-010 through FR-014f | Repository structure checks, Docker smoke tests, OpenAPI contract tests, metadata assertions, and all four pairing runs. |
 | FR-016, FR-016a, SC-005, SC-006, SC-007 | CI/test-runner matrix covering every backend/frontend pairing, required edge cases, view modes, and keyboard workflow. |
+
+## Success-Criteria Traceability
+
+| Success criterion | Planned validation |
+|---|---|
+| SC-001 | Playwright workflow timer for each pairing; create, move, edit, and delete must complete within three minutes. |
+| SC-002 | Contract seed parity compares every field of all five tasks against `contracts/seed-tasks.json` in both views. |
+| SC-003 | Root and variant README command checks plus all four pairing runner entries. |
+| SC-004, SC-004a | Four Docker build/readiness smoke runs and the shared backend contract suite. |
+| SC-005 | `run-pairing-tests.ps1 -All` with desktop and mobile Playwright projects. |
+| SC-006 | Backend, frontend, contract, and E2E test groups mapped to every listed edge case. |
+| SC-007 | Keyboard-only Playwright project covering the complete primary workflow and view switching. |
+
+## Performance Smoke Threshold
+
+The contract smoke suite sends one request for each backend operation against a warm local process. Each request must complete in less than 1,000 milliseconds, measured client-side from request start to complete response. The check covers health, metadata, board retrieval, task listing, task retrieval, create, update, state movement, and delete. It runs once per backend and excludes dependency installation, compilation, Docker image build, and cold container startup. Frontend readiness must respond within 60 seconds after its backend is ready.
 
 ## Complexity Tracking
 
