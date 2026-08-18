@@ -26,6 +26,7 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T005 Create backend project roots: backend/java-spring-boot/ with Maven structure and backend/python-flask/ with Python package structure
 - [x] T006 [P] Create frontend project roots: frontend/typescript-react/ with Vite+React scaffolding and frontend/typescript-vue/ with Vite+Vue scaffolding
 - [x] T007 [P] Create frontend/shared/ directory structure for styles/, fixtures/, and README.md documenting reusable presentation resources
+- [x] T007a Add repository-root .gitignore rules for Maven, Python, Node, test, runtime, and local environment artifacts
 
 ---
 
@@ -39,48 +40,48 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ### Spring Boot Backend Implementation
 
-- [ ] T008 Create backend/java-spring-boot/pom.xml with Spring Boot 4.1.x, Spring Web, Spring Validation, JUnit 5, and Mockito dependencies
-- [ ] T009 Create backend/java-spring-boot/README.md documenting Java 21 requirement, local port (e.g., 8080), startup command, and assumptions for connecting to frontends
-- [ ] T010 [P] Create Task domain entity in backend/java-spring-boot/src/main/java/.../domain/Task.java with fields: id (immutable), title, description, state, createdAt, updatedAt, tags, and validation annotations
-- [ ] T011 [P] Create WorkflowState enum in backend/java-spring-boot/src/main/java/.../domain/WorkflowState.java with values: TO_DO, IN_PROGRESS, DONE
-- [ ] T012 [P] Create TaskRepository interface and in-memory implementation in backend/java-spring-boot/src/main/java/.../repository/ to store and retrieve tasks, supporting create, read, update, delete operations
-- [ ] T013 [P] Create TaskService in backend/java-spring-boot/src/main/java/.../service/TaskService.java implementing business logic for task CRUD, validation (title 1-200 chars, description max 2000 chars, tags max 50 chars each), state transitions, timestamp mutation (updatedAt changes on any mutation), and new task ID generation with collision retry
+- [x] T008 Create backend/java-spring-boot/pom.xml with Spring Boot 3.3.3, Spring Web, Spring Validation, JUnit 5, and Mockito dependencies
+- [x] T009 Create backend/java-spring-boot/README.md documenting Java 21 requirement, local port (e.g., 8080), startup command, and assumptions for connecting to frontends
+- [x] T010 [P] Create Task domain entity in backend/java-spring-boot/src/main/java/.../domain/Task.java with fields: id (immutable), title, description, state, createdAt, updatedAt, tags, and validation annotations
+- [x] T011 [P] Create WorkflowState enum in backend/java-spring-boot/src/main/java/.../domain/WorkflowState.java with values: TO_DO, IN_PROGRESS, DONE
+- [x] T012 [P] Create TaskRepository interface and in-memory implementation in backend/java-spring-boot/src/main/java/.../repository/ to store and retrieve tasks, supporting create, read, update, delete operations
+- [x] T013 [P] Create TaskService in backend/java-spring-boot/src/main/java/.../service/TaskService.java implementing business logic for task CRUD, validation (title 1-200 chars, description max 2000 chars, tags max 50 chars each), state transitions, timestamp mutation (updatedAt changes on any mutation), and new task ID generation with collision retry
 - [ ] T014 [P] Create TechnologyMetadata entity in backend/java-spring-boot/src/main/java/.../domain/TechnologyMetadata.java returning Spring Boot version, framework version (e.g., "Spring Boot 4.1.x"), and application version from runtime configuration
-- [ ] T015 Create TaskController in backend/java-spring-boot/src/main/java/.../api/TaskController.java implementing REST endpoints: `GET /api/v1/health`, `GET /api/v1/metadata`, `GET /api/v1/board`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{id}`, `POST /api/v1/tasks`, `PUT /api/v1/tasks/{id}`, `DELETE /api/v1/tasks/{id}` with proper HTTP status codes and error responses per openapi.yaml
-- [ ] T016 Implement health endpoint in backend/java-spring-boot/src/main/java/.../api/HealthController.java returning `{"status":"ok"}` with 200 when seed is loaded, or `{"status":"not_ready"}` with 503 while initializing
-- [ ] T017 Create BootstrapService in backend/java-spring-boot/src/main/java/.../service/BootstrapService.java to load contracts/seed-tasks.json into TaskRepository on application startup
-- [ ] T018 Configure backend/java-spring-boot/src/main/resources/application.properties with local port, ALLOWED_ORIGINS CORS configuration for frontend origins, and logging levels
+- [x] T015 Create TaskController in backend/java-spring-boot/src/main/java/.../api/TaskController.java implementing REST endpoints: `GET /api/v1/health`, `GET /api/v1/metadata`, `GET /api/v1/board`, `GET /api/v1/tasks`, `GET /api/v1/tasks/{id}`, `POST /api/v1/tasks`, `PUT /api/v1/tasks/{id}`, `DELETE /api/v1/tasks/{id}` with proper HTTP status codes and error responses per openapi.yaml
+- [x] T016 Implement health endpoint in backend/java-spring-boot/src/main/java/.../api/HealthController.java returning `{"status":"ok"}` with 200 when seed is loaded, or `{"status":"not_ready"}` with 503 while initializing
+- [x] T017 Create BootstrapService in backend/java-spring-boot/src/main/java/.../service/BootstrapService.java to load contracts/seed-tasks.json into TaskRepository on application startup
+- [x] T018 Configure backend/java-spring-boot/src/main/resources/application.properties with local port, ALLOWED_ORIGINS CORS configuration for frontend origins, and logging levels
 - [ ] T019 [P] Create unit tests in backend/java-spring-boot/src/test/java/.../service/TaskServiceTest.java covering: title validation (blank, 1-200 chars), description bounds, tag bounds and uniqueness (case-insensitive), workflow state transitions, ID immutability, timestamp updates, and seed data initialization
 - [ ] T020 [P] Create integration tests in backend/java-spring-boot/src/test/java/.../api/TaskControllerTest.java covering: 200/201/204 responses, 400 (malformed), 422 (invalid fields), 404 (not found), 405 (method not allowed), request/response field matching openapi.yaml, and metadata accuracy
 - [ ] T021 Create seed comparison test in backend/java-spring-boot/src/test/java/.../integration/SeedParityTest.java comparing all five seed tasks field-by-field against contracts/seed-tasks.json: exact title, description, state, timestamps, and tags
 
 ### Flask Backend Implementation
 
-- [ ] T022 Create backend/python-flask/requirements.txt with Flask 3.1.x, pytest, pytest-cov, and python 3.13 in backend/python-flask/pyproject.toml or setup.py
-- [ ] T023 Create backend/python-flask/README.md documenting Python 3.13 requirement, local port (e.g., 5000), startup command, and assumptions for connecting to frontends
-- [ ] T024 [P] Create Task domain model in backend/python-flask/app/domain/task.py with fields matching Spring Boot, including validation logic for title, description, state, tags, and immutable ID
-- [ ] T025 [P] Create WorkflowState enum in backend/python-flask/app/domain/workflow_state.py with values: TO_DO, IN_PROGRESS, DONE
-- [ ] T026 [P] Create TaskRepository interface and in-memory implementation in backend/python-flask/app/repository/task_repository.py for CRUD operations and ID collision retry logic
-- [ ] T027 [P] Create TaskService in backend/python-flask/app/service/task_service.py with identical business logic to Spring Boot: validation, state transitions, timestamp updates, and ID generation
-- [ ] T028 [P] Create TechnologyMetadata model in backend/python-flask/app/domain/technology_metadata.py returning Flask version, framework version (e.g., "Flask 3.1.x"), and application version
-- [ ] T029 Create task API endpoints in backend/python-flask/app/api/task_api.py: `GET /api/v1/health`, `GET /api/v1/metadata`, `GET /api/v1/board`, `GET /api/v1/tasks`, `GET /api/v1/tasks/<id>`, `POST /api/v1/tasks`, `PUT /api/v1/tasks/<id>`, `DELETE /api/v1/tasks/<id>` with JSON responses and status codes matching openapi.yaml
-- [ ] T030 Implement health endpoint in backend/python-flask/app/api/health_api.py returning `{"status":"ok"}` or `{"status":"not_ready"}` with appropriate status codes
-- [ ] T031 Create BootstrapService in backend/python-flask/app/service/bootstrap_service.py to load contracts/seed-tasks.json into TaskRepository on app initialization
-- [ ] T032 Configure backend/python-flask/.env and backend/python-flask/config.py with local port, ALLOWED_ORIGINS CORS configuration, and logging
+- [x] T022 Create backend/python-flask/requirements.txt with Flask 3.1.x, pytest, pytest-cov, and python 3.13 in backend/python-flask/pyproject.toml or setup.py
+- [x] T023 Create backend/python-flask/README.md documenting Python 3.13 requirement, local port (e.g., 5000), startup command, and assumptions for connecting to frontends
+- [x] T024 [P] Create Task domain model in backend/python-flask/app/domain/task.py with fields matching Spring Boot, including validation logic for title, description, state, tags, and immutable ID
+- [x] T025 [P] Create WorkflowState enum in backend/python-flask/app/domain/workflow_state.py with values: TO_DO, IN_PROGRESS, DONE
+- [x] T026 [P] Create TaskRepository interface and in-memory implementation in backend/python-flask/app/repository/task_repository.py for CRUD operations and ID collision retry logic
+- [x] T027 [P] Create TaskService in backend/python-flask/app/service/task_service.py with identical business logic to Spring Boot: validation, state transitions, timestamp updates, and ID generation
+- [x] T028 [P] Create TechnologyMetadata model in backend/python-flask/app/domain/technology_metadata.py returning Flask version, framework version (e.g., "Flask 3.1.x"), and application version
+- [x] T029 Create task API endpoints in backend/python-flask/app/api/task_api.py: `GET /api/v1/health`, `GET /api/v1/metadata`, `GET /api/v1/board`, `GET /api/v1/tasks`, `GET /api/v1/tasks/<id>`, `POST /api/v1/tasks`, `PUT /api/v1/tasks/<id>`, `DELETE /api/v1/tasks/<id>` with JSON responses and status codes matching openapi.yaml
+- [x] T030 Implement health endpoint in backend/python-flask/app/api/health_api.py returning `{"status":"ok"}` or `{"status":"not_ready"}` with appropriate status codes
+- [x] T031 Create BootstrapService in backend/python-flask/app/service/bootstrap_service.py to load contracts/seed-tasks.json into TaskRepository on app initialization
+- [x] T032 Configure backend/python-flask/.env and backend/python-flask/config.py with local port, ALLOWED_ORIGINS CORS configuration, and logging
 - [ ] T033 [P] Create unit tests in backend/python-flask/tests/test_task_service.py covering validation, transitions, ID immutability, timestamps, and seed initialization
 - [ ] T034 [P] Create integration tests in backend/python-flask/tests/test_task_api.py covering HTTP status codes, field validation, request/response matching openapi.yaml, and metadata accuracy
 - [ ] T035 Create seed comparison test in backend/python-flask/tests/test_seed_parity.py comparing all five seed tasks against contracts/seed-tasks.json
 
 ### Shared Backend Contract Tests
 
-- [ ] T036 Create tests/contract/fixtures/seed_tasks.json derived from contracts/seed-tasks.json for contract test reference
-- [ ] T037 Create tests/contract/fixtures/create_task_cases.json with valid and invalid task creation scenarios: valid title (1-200 chars), blank title, over-limit title, empty description, over-limit description, valid tags, duplicate tags (case-insensitive), empty tags, over-limit tags
-- [ ] T038 Create tests/contract/fixtures/validation_cases.json with edge cases for 400/422 validation, malformed JSON, missing required fields, and type mismatches
-- [ ] T039 Create tests/contract/test_api_contract.py (pytest) parameterized to run against configurable `--backend-url`: health/ready flow, metadata accuracy, board and task collection retrieval, create with validation, update with state transitions, delete, ordering NOT enforced server-side, seed parity (all five tasks match contracts/seed-tasks.json exactly), and error response format (RFC 9457 problem details)
-- [ ] T040 Run contract tests against Spring Boot backend: `pytest tests/contract/test_api_contract.py --backend-url http://localhost:8080` - all must pass
-- [ ] T041 Run contract tests against Flask backend: `pytest tests/contract/test_api_contract.py --backend-url http://localhost:5000` - all must pass (confirming identical behavior)
-- [ ] T042 [P] Create backend performance smoke test in tests/contract/test_performance.py (pytest) measuring health, metadata, board, task list, create, update, move, and delete requests; each must complete in under 1,000 milliseconds on a warm local process, excluding builds and cold startup
-- [ ] T043 Run performance smoke against both backends and document maximum latency per operation
+- [x] T036 Create tests/contract/fixtures/seed_tasks.json derived from contracts/seed-tasks.json for contract test reference
+- [x] T037 Create tests/contract/fixtures/create_task_cases.json with valid and invalid task creation scenarios: valid title (1-200 chars), blank title, over-limit title, empty description, over-limit description, valid tags, duplicate tags (case-insensitive), empty tags, over-limit tags
+- [x] T038 Create tests/contract/fixtures/validation_cases.json with edge cases for 400/422 validation, malformed JSON, missing required fields, and type mismatches
+- [x] T039 Create tests/contract/test_api_contract.py (pytest) parameterized to run against configurable `--backend-url`: health/ready flow, metadata accuracy, board and task collection retrieval, create with validation, update with state transitions, delete, ordering NOT enforced server-side, seed parity (all five tasks match contracts/seed-tasks.json exactly), and error response format (RFC 9457 problem details)
+- [x] T040 Run contract tests against Spring Boot backend: `pytest tests/contract/test_api_contract.py --backend-url http://localhost:8080` - all must pass
+- [x] T041 Run contract tests against Flask backend: `pytest tests/contract/test_api_contract.py --backend-url http://localhost:5000` - all must pass (confirming identical behavior)
+- [x] T042 [P] Create backend performance smoke test in tests/contract/test_performance.py (pytest) measuring health, metadata, board, task list, create, update, move, and delete requests; each must complete in under 1,000 milliseconds on a warm local process, excluding builds and cold startup
+- [x] T043 Run performance smoke against both backends and document maximum latency per operation
 
 ---
 

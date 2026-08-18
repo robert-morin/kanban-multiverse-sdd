@@ -1,0 +1,13 @@
+{
+  "malformed": [
+    "not-json",
+    123,
+    ["array"],
+    {"title": null}
+  ],
+  "type_mismatches": [
+    {"title": 42},
+    {"tags": "not-a-list"},
+    {"state": 123}
+  ]
+}

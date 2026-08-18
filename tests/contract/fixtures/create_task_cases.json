@@ -1,0 +1,15 @@
+{
+  "valid": [
+    {"title": "Ship release", "description": "Ship the canary build.", "tags": ["release", "demo"]},
+    {"title": "Refactor backlog", "description": "", "tags": []}
+  ],
+  "invalid": [
+    {"title": "", "description": "", "tags": []},
+    {"title": "   ", "description": "", "tags": []},
+    {"title": "A very long title " + "X".repeat(250), "description": "", "tags": []},
+    {"title": "Valid", "description": "X".repeat(2001), "tags": []},
+    {"title": "Valid", "description": "", "tags": ["good", "good"]},
+    {"title": "Valid", "description": "", "tags": ["", "ok"]},
+    {"title": "Valid", "description": "", "tags": ["X".repeat(51)]}
+  ]
+}

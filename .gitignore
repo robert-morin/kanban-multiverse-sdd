@@ -1,0 +1,33 @@
+# Java / Maven
+backend/java-spring-boot/target/
+*.class
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+frontend/typescript-react/dist/
+frontend/typescript-vue/dist/
+*.tsbuildinfo
+
+# Test and runtime output
+coverage/
+test-results/
+playwright-report/
+logs/
+*.log
+
+# Local environment and tooling
+.env
+.env.*
+!.env.example
+.vscode/*.user-settings.json
+.DS_Store
+Thumbs.db
