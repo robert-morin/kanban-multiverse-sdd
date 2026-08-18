@@ -94,5 +94,17 @@ def test_delete_task(base_url):
 def test_validation_errors(base_url):
     bad = _post(f"{base_url}/api/v1/tasks", {"title": "  ", "description": "", "tags": []})
     assert bad.status_code in {400, 422}
+    assert_problem_details(bad)
+
+    unknown = _post(f"{base_url}/api/v1/tasks", {"title": "valid", "unexpected": True})
+    assert unknown.status_code in {400, 422}
+    assert_problem_details(unknown)
+
+
+def assert_problem_details(response):
+    assert response.headers.get("Content-Type", "").startswith("application/problem+json")
+    payload = response.json()
+    assert {"type", "title", "status", "detail"} <= set(payload)
+    assert payload["status"] == response.status_code
 
 

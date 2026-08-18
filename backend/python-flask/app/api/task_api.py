@@ -32,6 +32,13 @@ def register_routes(app, task_service: TaskService) -> None:
         return data, None
 
     def validate_create(data):
+        unknown = set(data) - {"title", "description", "tags"}
+        if unknown:
+            return problem(400, "Malformed request", f"Unknown fields: {', '.join(sorted(unknown))}.")
+        if "title" in data and data["title"] is None:
+            return problem(422, "Validation failed", "title must not be null.")
+        if ("description" in data and data["description"] is None) or ("tags" in data and data["tags"] is None):
+            return problem(422, "Validation failed", "description and tags must not be null.")
         if not isinstance(data.get("title"), str):
             return problem(422, "Validation failed", "title must be a string.")
         if "description" in data and not isinstance(data["description"], str):
@@ -42,8 +49,13 @@ def register_routes(app, task_service: TaskService) -> None:
 
     def validate_update(data, require_state=True):
         required = {"title", "description", "tags"} | ({"state"} if require_state else set())
+        unknown = set(data) - required
+        if unknown:
+            return problem(400, "Malformed request", f"Unknown fields: {', '.join(sorted(unknown))}.")
         if not required.issubset(data):
             return problem(400, "Malformed request", "Required mutation fields are missing.")
+        if any(data[field] is None for field in required):
+            return problem(422, "Validation failed", "Mutation fields must not be null.")
         if not isinstance(data["title"], str) or not isinstance(data["description"], str):
             return problem(422, "Validation failed", "title and description must be strings.")
         if not isinstance(data["tags"], list) or not all(isinstance(tag, str) for tag in data["tags"]):
@@ -137,9 +149,12 @@ def register_routes(app, task_service: TaskService) -> None:
         data, error = json_object()
         if error:
             return error
-        validation_error = validate_update({"title": "state", "description": "state", "tags": [], **data}, require_state=True)
+        if set(data) - {"state"}:
+            return problem(400, "Malformed request", "Only the state field is allowed.")
         if "state" not in data:
             validation_error = problem(422, "Validation failed", "state is required.")
+        elif data["state"] is None:
+            validation_error = problem(422, "Validation failed", "state must not be null.")
         elif not isinstance(data["state"], str):
             validation_error = problem(422, "Validation failed", "state must be a string.")
         else:

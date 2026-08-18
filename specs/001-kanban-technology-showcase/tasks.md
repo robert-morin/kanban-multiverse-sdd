@@ -91,6 +91,12 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T043d [P] Add Flask mutation payload type validation in backend/python-flask/app/api/task_api.py and backend/python-flask/app/service/task_service.py for string, array, and workflow-state fields, with native API tests covering type mismatches
 - [x] T043e Create isolated fresh-process seed parity checks in tests/contract/test_api_contract.py and backend-specific seed tests requiring exactly the five canonical tasks and no mutation-created extras
 - [x] T043f Update Java runtime metadata configuration in backend/java-spring-boot/src/main/java/.../config/ and backend/java-spring-boot/src/main/resources/application.properties so the reported framework version is sourced from the running Spring Boot 3.3.3 configuration
+- [x] T043g [P] Enforce additionalProperties=false for Java and Flask mutation payloads by rejecting unknown JSON fields with RFC 9457 validation responses
+- [x] T043h [P] Reject explicit null values for non-null mutation fields in both backend request boundaries and add parity tests for null title, description, state, and tags payloads
+- [x] T043i [P] Add shared contract assertions for RFC 9457 content type and required `type`, `title`, `status`, and `detail` fields across 400, 404, 405, 415, and 422 responses
+- [x] T043j [P] Make Flask CORS read ALLOWED_ORIGINS from backend/python-flask/app/config.py and add allowed-origin, disallowed-origin, and OPTIONS preflight tests
+- [x] T043k [P] Simplify Flask state movement validation in backend/python-flask/app/api/task_api.py to validate only the required state field and return problem details for all service errors
+- [x] T043l Add full Spring application-context metadata and CORS integration tests in backend/java-spring-boot/src/test/java/.../api/ to verify property binding without the standalone test fallback constructor
 
 ---
 
@@ -253,7 +259,7 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [ ] T125 Configure frontend/typescript-vue/vite.config.ts and build to pass: `VITE_FRONTEND_NAME=Vue`, `VITE_FRONTEND_FRAMEWORK_VERSION=3.x`, `VITE_FRONTEND_APP_VERSION=1.0.0-preview`
 - [ ] T126 Update React MetadataDisplay to fetch backend metadata from `GET /api/v1/metadata` and display all six fields: frontend name, frontend framework version, frontend app version, backend name, backend framework version, backend app version
 - [ ] T127 Update Vue MetadataDisplay to fetch backend metadata identically to React and display all six fields
-- [ ] T128 Verify backend/java-spring-boot/.../api/MetadataController.java returns: `{ "name": "Spring Boot", "frameworkVersion": "3.3.3", "applicationVersion": "1.0.0-preview" }`
+- [ ] T128 Verify backend/java-spring-boot/.../api/TaskController.java returns: `{ "name": "Spring Boot", "frameworkVersion": "3.3.3", "applicationVersion": "1.0.0-preview" }` from bound runtime properties
 - [ ] T129 Verify backend/python-flask/app/api/metadata_api.py returns identical JSON structure
 
 ### Pairing Matrix & E2E Test Infrastructure
@@ -387,9 +393,9 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ## Summary
 
-- **Total Tasks**: 170
+- **Total Tasks**: 176
 - **Phase 1**: 8 tasks
-- **Phase 2**: 42 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 6)
+- **Phase 2**: 48 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 12)
 - **Phase 3 (US1)**: 83 tasks (Frontend Shared: 6, React: 25, Vue: 25, Tests: 27)
 - **Phase 4 (US2)**: 8 tasks (React: 4, Vue: 4)
 - **Phase 5 (US3)**: 21 tasks (Dockerfiles/Config: 19, Pairing/E2E: 2)

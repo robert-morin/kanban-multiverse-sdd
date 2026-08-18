@@ -3,6 +3,8 @@ package com.example.kanban.api;
 import com.example.kanban.domain.Task;
 import com.example.kanban.config.ApplicationProperties;
 import com.example.kanban.domain.WorkflowState;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.example.kanban.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,8 @@ import java.util.Map;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -111,15 +115,50 @@ public class TaskController {
         return ResponseEntity.noContent().build();
     }
 
-    public record TaskCreateRequest(@NotBlank @Size(max = 200) String title,
-                                    @Size(max = 2000) String description,
-                                    List<@Size(min = 1, max = 50) String> tags) {}
+    @JsonIgnoreProperties(ignoreUnknown = false)
+    public static class TaskCreateRequest {
+        @NotBlank @Size(max = 200)
+        private String title;
+        @Size(max = 2000)
+        private String description = "";
+        private List<@Size(min = 1, max = 50) String> tags = List.of();
 
-    public record TaskUpdateRequest(@NotBlank @Size(max = 200) String title,
-                                    @NotNull @Size(max = 2000) String description,
-                                    @NotNull WorkflowState state,
-                                    List<@Size(min = 1, max = 50) String> tags) {}
+        public String title() { return title; }
+        public String description() { return description; }
+        public List<String> tags() { return tags; }
+        public void setTitle(String title) { this.title = title; }
+        @JsonSetter(nulls = Nulls.FAIL)
+        public void setDescription(String description) { this.description = description; }
+        @JsonSetter(nulls = Nulls.FAIL)
+        public void setTags(List<String> tags) { this.tags = tags; }
+        @JsonAnySetter
+        public void rejectUnknown(String name, Object value) { throw new IllegalArgumentException("Unknown field: " + name); }
+    }
 
+    @JsonIgnoreProperties(ignoreUnknown = false)
+    public static class TaskUpdateRequest {
+        @NotBlank @Size(max = 200)
+        private String title;
+        @NotNull @Size(max = 2000)
+        private String description;
+        @NotNull
+        private WorkflowState state;
+        @NotNull
+        private List<@Size(min = 1, max = 50) String> tags;
+
+        public String title() { return title; }
+        public String description() { return description; }
+        public WorkflowState state() { return state; }
+        public List<String> tags() { return tags; }
+        public void setTitle(String title) { this.title = title; }
+        public void setDescription(String description) { this.description = description; }
+        public void setState(WorkflowState state) { this.state = state; }
+        public void setTags(List<String> tags) { this.tags = tags; }
+        @JsonAnySetter
+        public void rejectUnknown(String name, Object value) { throw new IllegalArgumentException("Unknown field: " + name); }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = false)
     public record TaskStateUpdateRequest(@NotNull WorkflowState state) {}
 
     private ResponseEntity<ProblemDetails> problem(int status, String title, String detail) {

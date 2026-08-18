@@ -62,3 +62,10 @@ def test_problem_details_and_cors_contract(client):
     assert allowed.headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
     denied = client.get("/api/v1/health", headers={"Origin": "http://evil.example"})
     assert "Access-Control-Allow-Origin" not in denied.headers
+
+    preflight = client.options("/api/v1/tasks", headers={
+        "Origin": "http://localhost:3000",
+        "Access-Control-Request-Method": "POST",
+    })
+    assert preflight.status_code == 200
+    assert preflight.headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
