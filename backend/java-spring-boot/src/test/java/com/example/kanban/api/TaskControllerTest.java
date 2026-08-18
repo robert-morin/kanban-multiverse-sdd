@@ -1,12 +1,17 @@
 package com.example.kanban.api;
 
 import com.example.kanban.config.ApplicationProperties;
+import com.example.kanban.domain.Task;
+import com.example.kanban.domain.WorkflowState;
 import com.example.kanban.repository.InMemoryTaskRepository;
 import com.example.kanban.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.time.Instant;
+import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -23,8 +28,11 @@ class TaskControllerTest {
 
     @BeforeEach
     void setUp() {
+        InMemoryTaskRepository repository = new InMemoryTaskRepository();
+        repository.save(new Task(101L, "Seed task", "Details", WorkflowState.TO_DO,
+                Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-01T00:00:00Z"), List.of()));
         mockMvc = MockMvcBuilders.standaloneSetup(
-                new TaskController(new TaskService(new InMemoryTaskRepository()), testProperties()),
+                new TaskController(new TaskService(repository), testProperties()),
                 new HealthController()
         ).setControllerAdvice(new ApiExceptionHandler()).build();
     }
@@ -49,6 +57,16 @@ class TaskControllerTest {
         mockMvc.perform(put("/api/v1/tasks/999999/state").contentType("application/json")
                         .content("{\"state\":\"Done\"}"))
                 .andExpect(status().isNotFound());
+
+        mockMvc.perform(put("/api/v1/tasks/101/state").contentType("application/json")
+                        .content("{\"state\":\"Unknown\"}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status", is(422)));
+
+        mockMvc.perform(put("/api/v1/tasks/101").contentType("application/json")
+                        .content("{\"title\":\"API task\",\"description\":\"Details\",\"state\":\"Unknown\",\"tags\":[]}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.status", is(422)));
 
         mockMvc.perform(delete("/api/v1/tasks/999999"))
                 .andExpect(status().isNotFound());

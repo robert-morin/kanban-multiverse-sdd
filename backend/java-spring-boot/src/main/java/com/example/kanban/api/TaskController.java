@@ -80,7 +80,7 @@ public class TaskController {
             Task updated = taskService.updateTask(id, request.title(), request.description(), request.state(), request.tags());
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-                return e.getMessage().startsWith("Task not found")
+            return e.getMessage().startsWith("Task not found")
                     ? problem(404, "Not found", e.getMessage())
                     : problem(422, "Validation failed", e.getMessage());
         }
@@ -91,7 +91,9 @@ public class TaskController {
         try {
             return ResponseEntity.ok(taskService.moveTask(id, request.state()));
         } catch (IllegalArgumentException e) {
-            return problem(404, "Not found", e.getMessage());
+            return e.getMessage().startsWith("Task not found")
+                    ? problem(404, "Not found", e.getMessage())
+                    : problem(422, "Validation failed", e.getMessage());
         }
     }
 
@@ -133,18 +135,18 @@ public class TaskController {
         @NotNull @Size(max = 2000)
         private String description;
         @NotNull
-        private WorkflowState state;
+        private String state;
         @NotNull
         private List<@NotNull @Size(min = 1, max = 50) String> tags;
 
         public String title() { return title; }
         public boolean titleProvided() { return titleProvided; }
         public String description() { return description; }
-        public WorkflowState state() { return state; }
+        public String state() { return state; }
         public List<String> tags() { return tags; }
         public void setTitle(String title) { this.title = title; this.titleProvided = true; }
         public void setDescription(String description) { this.description = description; }
-        public void setState(WorkflowState state) { this.state = state; }
+        public void setState(String state) { this.state = state; }
         public void setTags(List<String> tags) { this.tags = tags; }
         @JsonAnySetter
         public void rejectUnknown(String name, Object value) { throw new IllegalArgumentException("Unknown field: " + name); }
@@ -153,10 +155,10 @@ public class TaskController {
     @JsonIgnoreProperties(ignoreUnknown = false)
     public static class TaskStateUpdateRequest {
         @NotNull
-        private WorkflowState state;
+        private String state;
 
-        public WorkflowState state() { return state; }
-        public void setState(WorkflowState state) { this.state = state; }
+        public String state() { return state; }
+        public void setState(String state) { this.state = state; }
         @JsonAnySetter
         public void rejectUnknown(String name, Object value) { throw new IllegalArgumentException("Unknown field: " + name); }
     }

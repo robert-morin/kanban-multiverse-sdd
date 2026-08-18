@@ -40,27 +40,34 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    public Task updateTask(long id, String title, String description, WorkflowState state, List<String> tags) {
+    public Task updateTask(long id, String title, String description, String state, List<String> tags) {
         Task existing = taskRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Task not found: " + id));
         validateTitle(title);
         validateDescription(description);
-        validateState(state);
+        WorkflowState workflowState = validateState(state);
         List<String> normalizedTags = normalizeTags(tags);
 
         existing.setTitle(title.trim());
         existing.setDescription(description == null ? "" : description);
-        existing.setState(state);
+        existing.setState(workflowState);
         existing.setTags(normalizedTags);
         existing.setUpdatedAt(Instant.now());
         return taskRepository.save(existing);
     }
 
-    public Task moveTask(long id, WorkflowState state) {
-            validateState(state);
+    public Task updateTask(long id, String title, String description, WorkflowState state, List<String> tags) {
+        return updateTask(id, title, description, state == null ? null : state.getDisplayName(), tags);
+    }
+
+    public Task moveTask(long id, String state) {
         Task existing = taskRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Task not found: " + id));
-        existing.setState(state);
+        existing.setState(validateState(state));
         existing.setUpdatedAt(Instant.now());
         return taskRepository.save(existing);
+    }
+
+    public Task moveTask(long id, WorkflowState state) {
+        return moveTask(id, state == null ? null : state.getDisplayName());
     }
 
     public boolean deleteTask(long id) {
@@ -94,6 +101,18 @@ public class TaskService {
         if (description != null && description.length() > 2000) {
             throw new IllegalArgumentException("Description must be at most 2000 characters");
         }
+    }
+
+    public static WorkflowState validateState(String state) {
+        if (state == null) {
+            throw new IllegalArgumentException("Workflow state is required");
+        }
+        for (WorkflowState candidate : WorkflowState.values()) {
+            if (candidate.getDisplayName().equals(state)) {
+                return candidate;
+            }
+        }
+        throw new IllegalArgumentException("Invalid workflow state: " + state);
     }
 
     public static void validateState(WorkflowState state) {

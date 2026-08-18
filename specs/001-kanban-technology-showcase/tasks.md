@@ -105,6 +105,7 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T043r [P] Align missing-body handling across both backends and shared contract tests: mutation requests with no body MUST return HTTP 400 `application/problem+json`, while requests with a non-JSON content type MUST return HTTP 415
 - [x] T043s [P] Strengthen Flask service-layer validation and native tests so explicit null descriptions/tags and null tag elements raise validation errors instead of being defaulted or discarded
 - [x] T043t [P] Tighten shared contract assertions so unknown fields on create, update, and state movement require exactly HTTP 400, and add direct null-field parity cases for title, description, tags, state, and tag elements
+- [x] T043u [P] Align Java invalid workflow-state handling with the shared contract: preserve state values as request strings at the Java boundary, return HTTP 422 `application/problem+json` for invalid state values on update and state movement, return HTTP 404 only when the task is missing, and add native plus shared contract tests covering both outcomes
 
 ---
 

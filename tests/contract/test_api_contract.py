@@ -126,6 +126,20 @@ def test_validation_errors(base_url):
         )
         assert state_unknown.status_code == 400
         assert_problem_details(state_unknown)
+
+        invalid_state = requests.put(
+            f"{base_url}/api/v1/tasks/{created['id']}/state",
+            json={"state": "Unknown"},
+            timeout=10,
+        )
+        assert invalid_state.status_code == 422
+        assert_problem_details(invalid_state)
+
+        invalid_update_state = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
+            "title": "Strict task", "description": "details", "state": "Unknown", "tags": []
+        })
+        assert invalid_update_state.status_code == 422
+        assert_problem_details(invalid_update_state)
     finally:
         _delete(f"{base_url}/api/v1/tasks/{created['id']}")
 
