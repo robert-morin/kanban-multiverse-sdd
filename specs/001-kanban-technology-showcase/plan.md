@@ -46,7 +46,7 @@ The implementation will establish the API contract and canonical fixture first, 
 | Test-First Quality Gate | PASS | Contract tests, backend tests, frontend tests, accessibility checks, pairing E2E tests, and Docker smoke tests are planned before implementation completion. |
 | Consistent User Experience | PASS | React and Vue share terminology, layout, CSS/design tokens, modal behavior, ordering rules, feedback states, and accessibility outcomes. |
 | Readability and Documentation | PASS | OpenAPI, data model, per-variant run instructions, pairing configuration, and validation workflow are first-class artifacts. |
-| Simplicity and Maintainability | PASS | In-memory storage, no database, no orchestration, and a small resource-oriented API keep the local showcase bounded. |
+| Simplicity and Maintainability | PASS | In-memory storage, no database, no production orchestration, and a small resource-oriented API keep the local showcase bounded; local test-runner orchestration is limited to the required pairing matrix. |
 | Accessibility and Responsive Design | PASS | Semantic controls, keyboard movement alternative, focus management, responsive board/list layouts, and desktop/mobile Playwright coverage are required. |
 
 No constitution violations require a complexity exception.
@@ -110,7 +110,7 @@ tests/
 │   ├── fixtures/              # Request-specific cases, not canonical seed copies
 │   └── test_api_contract.py
 ├── e2e/
-│   ├── fixtures/
+│   ├── fixtures/              # Playwright-only data derived from the canonical fixture
 │   ├── pairing-matrix.json
 │   ├── playwright.config.ts
 │   └── kanban.spec.ts
@@ -128,7 +128,7 @@ contracts/
 README.md
 ```
 
-**Structure Decision**: Use four isolated variant directories required by the showcase. The root `contracts/seed-tasks.json` is the only authoritative seed fixture. `tests/contract/fixtures` contains request-specific cases, and `frontend/shared/fixtures` contains derived UI/order fixtures; neither may maintain an independent seed copy. Share only technology-neutral presentation assets, canonical fixtures, documentation, and executable tests. Keep domain and transport implementations inside each backend, and keep API clients plus view state inside each frontend so the technology comparison remains genuine while behavior is verified through the contract.
+**Structure Decision**: Use four isolated variant directories required by the showcase. The root `contracts/seed-tasks.json` is the only authoritative seed fixture. `tests/contract/fixtures` contains request-specific cases, `tests/e2e/fixtures` contains Playwright-only data derived from the canonical fixture, and `frontend/shared/fixtures` contains derived UI/order fixtures; none may maintain an independent seed copy. Share only technology-neutral presentation assets, canonical fixtures, documentation, and executable tests. Keep domain and transport implementations inside each backend, and keep API clients plus view state inside each frontend so the technology comparison remains genuine while behavior is verified through the contract.
 
 ## Implementation Sequence
 
@@ -149,7 +149,7 @@ Each step must leave its focused tests passing before the next step begins. Back
 - `scripts/run-pairing-tests.ps1 -Pairing <name>` runs one matrix entry; `-All` runs all four entries.
 - The command returns exit code `0` only when startup, readiness, smoke, and Playwright checks pass; any failure returns a nonzero exit code.
 - Logs and Playwright artifacts are written under `test-results/<pairing>/`.
-- A 60-second readiness timeout is enforced for each backend and frontend. Backend `503`/`not_ready` responses are retried during this window; `500` responses and malformed health responses fail the stage with diagnostics.
+- A 60-second readiness timeout is enforced for each backend and frontend. Backend `503`/`not_ready` responses are retried during this window; `500` responses and malformed health responses fail the stage with diagnostics. Frontend readiness requires `GET /` to return `200`, the application shell to load in the browser, and the browser to complete its initial backend health request; an HTTP server response alone is insufficient.
 - Child processes and containers are stopped on both success and failure; `-KeepProcesses` is optional for local debugging only.
 - The final output summarizes every pairing and identifies failed startup, readiness, smoke, or browser stages.
 
@@ -180,7 +180,7 @@ Each step must leave its focused tests passing before the next step begins. Back
 
 ## Performance Smoke Threshold
 
-The contract smoke suite sends one request for each backend operation against a warm local process. Each request must complete in less than 1,000 milliseconds, measured client-side from request start to complete response. The check covers health, metadata, board retrieval, task listing, task retrieval, create, update, state movement, and delete. It runs once per backend and excludes dependency installation, compilation, Docker image build, and cold container startup. Frontend readiness must respond within 60 seconds after its backend is ready.
+The contract smoke suite warms each endpoint once, then performs three measurements for each backend operation against a warm local process. The maximum of the three measurements must remain below 1,000 milliseconds, measured client-side from request start to complete response. The check covers health, metadata, board retrieval, task listing, task retrieval, create, update, state movement, and delete. It runs once per backend and excludes dependency installation, compilation, Docker image build, and cold container startup. Frontend readiness must respond within 60 seconds after its backend is ready. Semantic contract validation must also run with an OpenAPI 3.1-compatible validator, such as `npx @redocly/cli lint specs/001-kanban-technology-showcase/contracts/openapi.yaml`.
 
 ## Complexity Tracking
 

@@ -56,7 +56,7 @@ For each pairing, use both a desktop viewport of at least `1280x720` and a mobil
 
 Expected result: all four pairings complete the workflow with equivalent terminology, outcomes, error handling, and responsive behavior.
 
-The pairing runner reads `tests/e2e/pairing-matrix.json`. For each entry it starts a fresh backend and polls `GET /api/v1/health`. A `503` response with `{"status":"not_ready"}` is retried until seed initialization completes; a `200` response with `{"status":"ok"}` permits testing. A `500` response, malformed health response, connection error, or 60-second timeout is a startup failure with actionable diagnostics. The runner then starts the frontend with `BACKEND_BASE_URL`, `ALLOWED_ORIGINS`, and frontend metadata environment variables, waits for the frontend URL, runs Playwright, captures process logs under `test-results/<pairing>/`, and cleans up child processes or containers in a `finally` path. Port collisions and startup failures must produce actionable diagnostics.
+The pairing runner reads `tests/e2e/pairing-matrix.json`. For each entry it starts a fresh backend and polls `GET /api/v1/health`. A `503` response with `{"status":"not_ready"}` is retried until seed initialization completes; a `200` response with `{"status":"ok"}` permits testing. A `500` response, malformed health response, connection error, or 60-second timeout is a startup failure with actionable diagnostics. The runner then starts the frontend with `BACKEND_BASE_URL`, `ALLOWED_ORIGINS`, and frontend metadata environment variables, waits for `GET /` to return `200`, confirms the application shell loads in a browser and completes its initial backend health request, runs Playwright, captures process logs under `test-results/<pairing>/`, and cleans up child processes or containers in a `finally` path. Port collisions and startup failures must produce actionable diagnostics.
 
 Runner interface:
 
@@ -66,6 +66,14 @@ Runner interface:
 - Readiness timeout is 60 seconds per process. `-KeepProcesses` is available for local debugging only.
 
 Local CORS must allow only the configured frontend origin or origins supplied through `ALLOWED_ORIGINS`; browser pairing tests must verify a configured origin succeeds.
+
+Run semantic contract validation before backend implementation is considered complete:
+
+```powershell
+npx @redocly/cli lint specs/001-kanban-technology-showcase/contracts/openapi.yaml
+```
+
+For the backend performance smoke check, warm each operation once, perform three timed measurements, and require the maximum to remain below `1,000 ms`. Exclude dependency installation, compilation, Docker image creation, and cold container startup.
 
 ## Docker validation
 
@@ -81,4 +89,4 @@ Expected result: every Dockerfile builds and starts only its own variant without
 
 ## Success gate
 
-The feature is ready only when the checks above pass, the canonical seed remains exact after every fresh backend startup, all four pairings work, each backend smoke operation stays below the 1,000 millisecond threshold on a warm local process, frontend readiness stays below 60 seconds, and the relevant documentation matches the actual commands, ports, versions, CORS configuration, and configuration.
+The feature is ready only when the checks above pass, the canonical seed remains exact after every fresh backend startup, all four pairings work, the maximum of three measurements for each backend smoke operation stays below the 1,000 millisecond threshold on a warm local process, frontend readiness stays below 60 seconds and includes a successful initial backend health request, and the relevant documentation matches the actual commands, ports, versions, CORS configuration, and configuration.

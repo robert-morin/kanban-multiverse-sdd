@@ -8,6 +8,7 @@ info:
 servers:
   - url: http://localhost:8080
     description: Example backend URL; configure per variant.
+security: []
 paths:
   /api/v1/health:
     get:
@@ -74,9 +75,9 @@ paths:
       summary: Create a task in To Do
       requestBody:
         required: true
+        description: JSON object. A whitespace-only title, invalid tag, duplicate tag, or out-of-range Unicode length is rejected with 422.
         content:
           application/json:
-            description: JSON object. A whitespace-only title, invalid tag, duplicate tag, or out-of-range Unicode length is rejected with 422.
             schema:
               $ref: '#/components/schemas/TaskCreate'
       responses:
@@ -126,9 +127,9 @@ paths:
       summary: Replace editable task fields
       requestBody:
         required: true
+        description: Complete editable representation. Title and tags are validated after Unicode-aware length and whitespace checks.
         content:
           application/json:
-            description: Complete editable representation. Title and tags are validated after Unicode-aware length and whitespace checks.
             schema:
               $ref: '#/components/schemas/TaskUpdate'
       responses:
@@ -172,9 +173,9 @@ paths:
       summary: Move a task to a fixed workflow state
       requestBody:
         required: true
+        description: JSON object containing exactly one fixed workflow state.
         content:
           application/json:
-            description: JSON object containing exactly one fixed workflow state.
             schema:
               $ref: '#/components/schemas/TaskStateUpdate'
       responses:
