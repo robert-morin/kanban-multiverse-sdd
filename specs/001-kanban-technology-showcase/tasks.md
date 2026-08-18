@@ -129,72 +129,72 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ### Frontend Shared Resources
 
-- [ ] T044 Create frontend/shared/styles/global.css with color palette, typography (font families, sizes, line-height), spacing scale, and responsive breakpoints (desktop ≥1280px, tablet, mobile ≤375px)
-- [ ] T045 Create frontend/shared/styles/kanban.css with board column layout, task card styling, state colors, drag-drop visual feedback, and responsive behavior
-- [ ] T046 Create frontend/shared/styles/modal.css with modal dialog structure, form field styling, validation error messages, read-only field styling, and accessibility focus states
-- [ ] T047 Create frontend/shared/fixtures/ordering-test-cases.json with test data for board ordering (updated_at descending, ID ascending within state) and list ordering (normalized title case-insensitive, ID ascending)
-- [ ] T048 Create frontend/shared/fixtures/canonical-seed.json derived from contracts/seed-tasks.json for both frontend implementations to use in tests
-- [ ] T049 Create frontend/shared/README.md documenting CSS conventions, reusable styles, test fixtures, and how each frontend variant imports and uses shared resources
+- [x] T044 Create frontend/shared/styles/global.css with color palette, typography (font families, sizes, line-height), spacing scale, and responsive breakpoints (desktop ≥1280px, tablet, mobile ≤375px)
+- [x] T045 Create frontend/shared/styles/kanban.css with board column layout, task card styling, state colors, drag-drop visual feedback, and responsive behavior
+- [x] T046 Create frontend/shared/styles/modal.css with modal dialog structure, form field styling, validation error messages, read-only field styling, and accessibility focus states
+- [x] T047 Create frontend/shared/fixtures/ordering-test-cases.json with test data for board ordering (updated_at descending, ID ascending within state) and list ordering (normalized title case-insensitive, ID ascending)
+- [x] T048 Create frontend/shared/fixtures/canonical-seed.json derived from contracts/seed-tasks.json for both frontend implementations to use in tests
+- [x] T049 Create frontend/shared/README.md documenting CSS conventions, reusable styles, test fixtures, and how each frontend variant imports and uses shared resources
 
 ### React Frontend Implementation
 
-- [ ] T050 Create frontend/typescript-react/package.json with Vite, React 19.x, TypeScript 5.9.x, Vitest, @testing-library/react, and @testing-library/user-event
-- [ ] T050 Create frontend/typescript-react/README.md documenting Node.js 24 LTS requirement, local port (e.g., 3000), startup command, BACKEND_BASE_URL and ALLOWED_ORIGINS environment variables, and technology metadata configuration
-- [ ] T051 [P] Create API service in frontend/typescript-react/src/services/api.ts implementing fetch wrapper with error handling, headers, and methods for GET/POST/PUT/DELETE requests to backend endpoints
-- [ ] T052 [P] Create types in frontend/typescript-react/src/types/index.ts for Task, WorkflowState, Board, TechnologyMetadata, and ViewMode
-- [ ] T053 [P] Create task store/context in frontend/typescript-react/src/features/kanban/context/TaskContext.tsx managing tasks state, fetch operations, create, update, delete, and listeners for backend changes
-- [ ] T054 [P] Create ordering utilities in frontend/typescript-react/src/features/kanban/utils/ordering.ts: `orderTasksForBoard` (state order, updatedAt desc, ID asc) and `orderTasksForList` (normalized-title case-insensitive, ID asc) with Unicode normalization (NFC) and case folding
-- [ ] T055 Create TaskCard component in frontend/typescript-react/src/features/kanban/components/TaskCard.tsx displaying task id, title, state, tags; click to open modal
-- [ ] T056 Create BoardView component in frontend/typescript-react/src/features/kanban/components/BoardView.tsx grouping tasks by state columns (To Do, In Progress, Done), applying board ordering, supporting drag-and-drop for pointer users
-- [ ] T057 Create ListView component in frontend/typescript-react/src/features/kanban/components/ListView.tsx showing all tasks as rows with id, title, state, tags; applying list ordering
-- [ ] T058 Create TaskModal component in frontend/typescript-react/src/features/kanban/components/TaskModal.tsx for create and edit: editable fields (title, description, state, tags), read-only fields (id, createdAt, updatedAt), validation errors, save button, cancel button (clears unsaved modal state), and delete with confirmation dialog
-- [ ] T059 Create KeyboardStateControl component in frontend/typescript-react/src/features/kanban/components/KeyboardStateControl.tsx providing accessible non-drag state movement via select/buttons for keyboard and assistive technology users, achieving the same result as drag-and-drop
-- [ ] T060 Create ViewModeSwitcher component in frontend/typescript-react/src/features/kanban/components/ViewModeSwitcher.tsx with buttons/tabs to switch between board and list views
-- [ ] T061 Create MetadataDisplay component in frontend/typescript-react/src/features/kanban/components/MetadataDisplay.tsx displaying frontend technology, frontend framework version, frontend app version (from env), backend technology, backend framework version, backend app version (from backend metadata)
-- [ ] T062 Create KanbanApp root component in frontend/typescript-react/src/features/kanban/KanbanApp.tsx composing all views, handling errors, empty state, and loading state; fetch metadata on startup and verify backend connectivity
-- [ ] T063 [P] Create unit tests in frontend/typescript-react/src/features/kanban/utils/__tests__/ordering.test.ts for board ordering (updated_at desc, ID asc per state) and list ordering (normalized title case-insensitive, ID asc)
-- [ ] T064 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskCard.test.tsx: render with all fields, click opens modal, tags display
-- [ ] T065 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/BoardView.test.tsx: render all states, apply board ordering, grouping by state, drag-and-drop smoke test with drag target validation
-- [ ] T066 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ListView.test.tsx: render all tasks, apply list ordering, columns show id/title/state/tags
-- [ ] T067 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskModal.test.tsx: create modal, edit modal, title/description/tags validation, state selection, read-only fields, save/cancel/delete workflows, delete confirmation
-- [ ] T068 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/KeyboardStateControl.test.tsx: keyboard-only state movement, no mouse required, same result as drag-and-drop
-- [ ] T069 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ViewModeSwitcher.test.tsx: toggle between board and list, state is maintained when switching
-- [ ] T070 Create integration tests in frontend/typescript-react/src/features/kanban/__tests__/KanbanApp.integration.test.tsx: fetch seed data, render board/list, create/update/delete workflows, error states, view switching, metadata accuracy
-- [ ] T071 Configure frontend/typescript-react/vitest.config.ts for unit and component test execution
-- [ ] T072 Configure frontend/typescript-react/vite.config.ts with VITE_BACKEND_BASE_URL, VITE_FRONTEND_NAME, VITE_FRONTEND_FRAMEWORK_VERSION, VITE_FRONTEND_APP_VERSION from environment
-- [ ] T073 Update frontend/typescript-react/src/main.tsx to inject environment variables for technology metadata
-- [ ] T074 Run React component and integration tests against local Spring Boot backend: `npm test` - all must pass
-- [ ] T075 Run React component and integration tests against local Flask backend: `npm test` - all must pass (confirming React+Flask parity)
+- [x] T050 Create frontend/typescript-react/package.json with Vite, React 19.x, TypeScript 5.9.x, Vitest, @testing-library/react, and @testing-library/user-event
+- [x] T050 Create frontend/typescript-react/README.md documenting Node.js 24 LTS requirement, local port (e.g., 3000), startup command, BACKEND_BASE_URL and ALLOWED_ORIGINS environment variables, and technology metadata configuration
+- [x] T051 [P] Create API service in frontend/typescript-react/src/services/api.ts implementing fetch wrapper with error handling, headers, and methods for GET/POST/PUT/DELETE requests to backend endpoints
+- [x] T052 [P] Create types in frontend/typescript-react/src/types/index.ts for Task, WorkflowState, Board, TechnologyMetadata, and ViewMode
+- [x] T053 [P] Create task store/context in frontend/typescript-react/src/features/kanban/context/TaskContext.tsx managing tasks state, fetch operations, create, update, delete, and listeners for backend changes
+- [x] T054 [P] Create ordering utilities in frontend/typescript-react/src/features/kanban/utils/ordering.ts: `orderTasksForBoard` (state order, updatedAt desc, ID asc) and `orderTasksForList` (normalized-title case-insensitive, ID asc) with Unicode normalization (NFC) and case folding
+- [x] T055 Create TaskCard component in frontend/typescript-react/src/features/kanban/components/TaskCard.tsx displaying task id, title, state, tags; click to open modal
+- [x] T056 Create BoardView component in frontend/typescript-react/src/features/kanban/components/BoardView.tsx grouping tasks by state columns (To Do, In Progress, Done), applying board ordering, supporting drag-and-drop for pointer users
+- [x] T057 Create ListView component in frontend/typescript-react/src/features/kanban/components/ListView.tsx showing all tasks as rows with id, title, state, tags; applying list ordering
+- [x] T058 Create TaskModal component in frontend/typescript-react/src/features/kanban/components/TaskModal.tsx for create and edit: editable fields (title, description, state, tags), read-only fields (id, createdAt, updatedAt), validation errors, save button, cancel button (clears unsaved modal state), and delete with confirmation dialog
+- [x] T059 Create KeyboardStateControl component in frontend/typescript-react/src/features/kanban/components/KeyboardStateControl.tsx providing accessible non-drag state movement via select/buttons for keyboard and assistive technology users, achieving the same result as drag-and-drop
+- [x] T060 Create ViewModeSwitcher component in frontend/typescript-react/src/features/kanban/components/ViewModeSwitcher.tsx with buttons/tabs to switch between board and list views
+- [x] T061 Create MetadataDisplay component in frontend/typescript-react/src/features/kanban/components/MetadataDisplay.tsx displaying frontend technology, frontend framework version, frontend app version (from env), backend technology, backend framework version, backend app version (from backend metadata)
+- [x] T062 Create KanbanApp root component in frontend/typescript-react/src/features/kanban/KanbanApp.tsx composing all views, handling errors, empty state, and loading state; fetch metadata on startup and verify backend connectivity
+- [x] T063 [P] Create unit tests in frontend/typescript-react/src/features/kanban/utils/__tests__/ordering.test.ts for board ordering (updated_at desc, ID asc per state) and list ordering (normalized title case-insensitive, ID asc)
+- [x] T064 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskCard.test.tsx: render with all fields, click opens modal, tags display
+- [x] T065 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/BoardView.test.tsx: render all states, apply board ordering, grouping by state, drag-and-drop smoke test with drag target validation
+- [x] T066 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ListView.test.tsx: render all tasks, apply list ordering, columns show id/title/state/tags
+- [x] T067 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskModal.test.tsx: create modal, edit modal, title/description/tags validation, state selection, read-only fields, save/cancel/delete workflows, delete confirmation
+- [x] T068 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/KeyboardStateControl.test.tsx: keyboard-only state movement, no mouse required, same result as drag-and-drop
+- [x] T069 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ViewModeSwitcher.test.tsx: toggle between board and list, state is maintained when switching
+- [x] T070 Create integration tests in frontend/typescript-react/src/features/kanban/__tests__/KanbanApp.integration.test.tsx: fetch seed data, render board/list, create/update/delete workflows, error states, view switching, metadata accuracy
+- [x] T071 Configure frontend/typescript-react/vitest.config.ts for unit and component test execution
+- [x] T072 Configure frontend/typescript-react/vite.config.ts with VITE_BACKEND_BASE_URL, VITE_FRONTEND_NAME, VITE_FRONTEND_FRAMEWORK_VERSION, VITE_FRONTEND_APP_VERSION from environment
+- [x] T073 Update frontend/typescript-react/src/main.tsx to inject environment variables for technology metadata
+- [x] T074 Run React component and integration tests against local Spring Boot backend: `npm test` - all must pass
+- [x] T075 Run React component and integration tests against local Flask backend: `npm test` - all must pass (confirming React+Flask parity)
 
 ### Vue Frontend Implementation
 
-- [ ] T076 Create frontend/typescript-vue/package.json with Vite, Vue 3.x, TypeScript 5.9.x, Vitest, @testing-library/vue, and @testing-library/user-event
-- [ ] T077 Create frontend/typescript-vue/README.md documenting Node.js 24 LTS requirement, local port (e.g., 3001), startup command, BACKEND_BASE_URL and ALLOWED_ORIGINS environment variables, and technology metadata configuration
-- [ ] T078 [P] Create API service in frontend/typescript-vue/src/services/api.ts with identical functionality to React version
-- [ ] T079 [P] Create types in frontend/typescript-vue/src/types/index.ts matching React version
-- [ ] T080 [P] Create task composable in frontend/typescript-vue/src/features/kanban/composables/useKanban.ts managing state, fetch, CRUD, and error handling (Vue equivalent of React context)
-- [ ] T081 [P] Create ordering utilities in frontend/typescript-vue/src/features/kanban/utils/ordering.ts identical to React version
-- [ ] T082 Create TaskCard component in frontend/typescript-vue/src/features/kanban/components/TaskCard.vue with identical styling and behavior to React version
-- [ ] T083 Create BoardView component in frontend/typescript-vue/src/features/kanban/components/BoardView.vue with state grouping, board ordering, drag-and-drop, and identical layout to React version
-- [ ] T084 Create ListView component in frontend/typescript-vue/src/features/kanban/components/ListView.vue with list ordering and identical layout to React version
-- [ ] T085 Create TaskModal component in frontend/typescript-vue/src/features/kanban/components/TaskModal.vue with all edit fields, validation, save/cancel/delete, and identical UX to React version
-- [ ] T086 Create KeyboardStateControl component in frontend/typescript-vue/src/features/kanban/components/KeyboardStateControl.vue providing accessible keyboard-only state movement matching React version
-- [ ] T087 Create ViewModeSwitcher component in frontend/typescript-vue/src/features/kanban/components/ViewModeSwitcher.vue for view mode toggling matching React version
-- [ ] T088 Create MetadataDisplay component in frontend/typescript-vue/src/features/kanban/components/MetadataDisplay.vue displaying technology metadata matching React version
-- [ ] T089 Create KanbanApp root component in frontend/typescript-vue/src/features/kanban/KanbanApp.vue composing all views, error handling, empty state, and metadata fetch matching React version
-- [ ] T090 [P] Create unit tests in frontend/typescript-vue/src/features/kanban/utils/__tests__/ordering.test.ts with identical test cases to React version
-- [ ] T091 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/TaskCard.test.ts for all fields, modal open, tags
-- [ ] T092 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/BoardView.test.ts for state grouping, board ordering, drag smoke test
-- [ ] T093 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/ListView.test.ts for list ordering, columns
-- [ ] T094 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/TaskModal.test.ts for create, edit, validation, state, save/cancel/delete
-- [ ] T095 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/KeyboardStateControl.test.ts for keyboard-only state movement
-- [ ] T096 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/ViewModeSwitcher.test.ts for view toggling
-- [ ] T097 Create integration tests in frontend/typescript-vue/src/features/kanban/__tests__/KanbanApp.integration.test.ts for seed data, workflows, errors, view switching, metadata
-- [ ] T098 Configure frontend/typescript-vue/vitest.config.ts for test execution
-- [ ] T099 Configure frontend/typescript-vue/vite.config.ts with environment variables
-- [ ] T100 Update frontend/typescript-vue/src/main.ts to inject environment variables
-- [ ] T101 Run Vue component and integration tests against local Spring Boot backend: `npm test` - all must pass
-- [ ] T102 Run Vue component and integration tests against local Flask backend: `npm test` - all must pass (confirming Vue+Flask parity)
+- [x] T076 Create frontend/typescript-vue/package.json with Vite, Vue 3.x, TypeScript 5.9.x, Vitest, @testing-library/vue, and @testing-library/user-event
+- [x] T077 Create frontend/typescript-vue/README.md documenting Node.js 24 LTS requirement, local port (e.g., 3001), startup command, BACKEND_BASE_URL and ALLOWED_ORIGINS environment variables, and technology metadata configuration
+- [x] T078 [P] Create API service in frontend/typescript-vue/src/services/api.ts with identical functionality to React version
+- [x] T079 [P] Create types in frontend/typescript-vue/src/types/index.ts matching React version
+- [x] T080 [P] Create task composable in frontend/typescript-vue/src/features/kanban/composables/useKanban.ts managing state, fetch, CRUD, and error handling (Vue equivalent of React context)
+- [x] T081 [P] Create ordering utilities in frontend/typescript-vue/src/features/kanban/utils/ordering.ts identical to React version
+- [x] T082 Create TaskCard component in frontend/typescript-vue/src/features/kanban/components/TaskCard.vue with identical styling and behavior to React version
+- [x] T083 Create BoardView component in frontend/typescript-vue/src/features/kanban/components/BoardView.vue with state grouping, board ordering, drag-and-drop, and identical layout to React version
+- [x] T084 Create ListView component in frontend/typescript-vue/src/features/kanban/components/ListView.vue with list ordering and identical layout to React version
+- [x] T085 Create TaskModal component in frontend/typescript-vue/src/features/kanban/components/TaskModal.vue with all edit fields, validation, save/cancel/delete, and identical UX to React version
+- [x] T086 Create KeyboardStateControl component in frontend/typescript-vue/src/features/kanban/components/KeyboardStateControl.vue providing accessible keyboard-only state movement matching React version
+- [x] T087 Create ViewModeSwitcher component in frontend/typescript-vue/src/features/kanban/components/ViewModeSwitcher.vue for view mode toggling matching React version
+- [x] T088 Create MetadataDisplay component in frontend/typescript-vue/src/features/kanban/components/MetadataDisplay.vue displaying technology metadata matching React version
+- [x] T089 Create KanbanApp root component in frontend/typescript-vue/src/features/kanban/KanbanApp.vue composing all views, error handling, empty state, and metadata fetch matching React version
+- [x] T090 [P] Create unit tests in frontend/typescript-vue/src/features/kanban/utils/__tests__/ordering.test.ts with identical test cases to React version
+- [x] T091 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/TaskCard.test.ts for all fields, modal open, tags
+- [x] T092 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/BoardView.test.ts for state grouping, board ordering, drag smoke test
+- [x] T093 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/ListView.test.ts for list ordering, columns
+- [x] T094 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/TaskModal.test.ts for create, edit, validation, state, save/cancel/delete
+- [x] T095 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/KeyboardStateControl.test.ts for keyboard-only state movement
+- [x] T096 [P] Create component tests in frontend/typescript-vue/src/features/kanban/__tests__/ViewModeSwitcher.test.ts for view toggling
+- [x] T097 Create integration tests in frontend/typescript-vue/src/features/kanban/__tests__/KanbanApp.integration.test.ts for seed data, workflows, errors, view switching, metadata
+- [x] T098 Configure frontend/typescript-vue/vitest.config.ts for test execution
+- [x] T099 Configure frontend/typescript-vue/vite.config.ts with environment variables
+- [x] T100 Update frontend/typescript-vue/src/main.ts to inject environment variables
+- [x] T101 Run Vue component and integration tests against local Spring Boot backend: `npm test` - all must pass
+- [x] T102 Run Vue component and integration tests against local Flask backend: `npm test` - all must pass (confirming Vue+Flask parity)
 
 **Checkpoint at US1 completion**: Both React and Vue frontends can create, view, edit, delete tasks and switch between board and list views using either backend. Task data persists and ordering matches spec.md rules.
 
