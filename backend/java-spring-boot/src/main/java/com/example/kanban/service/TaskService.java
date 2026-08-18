@@ -111,7 +111,7 @@ public class TaskService {
        
         for (String tag : tags) {
             if (tag == null) {
-                continue;
+                throw new IllegalArgumentException("Tag cannot be null");
             }
             String trimmed = tag.trim();
             if (trimmed.isEmpty()) {

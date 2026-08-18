@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.example.kanban.service.TaskService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -15,11 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -27,22 +23,9 @@ public class TaskController {
     private final TaskService taskService;
     private final ApplicationProperties applicationProperties;
 
-    @Autowired
     public TaskController(TaskService taskService, ApplicationProperties applicationProperties) {
         this.taskService = taskService;
         this.applicationProperties = applicationProperties;
-    }
-
-    public TaskController(TaskService taskService) {
-        this(taskService, defaultProperties());
-    }
-
-    private static ApplicationProperties defaultProperties() {
-        ApplicationProperties properties = new ApplicationProperties();
-        properties.setFrameworkName("Spring Boot");
-        properties.setFrameworkVersion("3.3.3");
-        properties.setVersion("1.0.0-preview");
-        return properties;
     }
 
     @GetMapping("/metadata")
@@ -77,6 +60,9 @@ public class TaskController {
 
     @PostMapping("/tasks")
     public ResponseEntity<?> createTask(@RequestBody @Valid TaskCreateRequest request) {
+        if (!request.titleProvided()) {
+            return problem(400, "Malformed request", "title is required.");
+        }
         try {
             Task created = taskService.createTask(request.title(), request.description(), request.tags());
             return ResponseEntity.created(URI.create("/api/v1/tasks/" + created.getId())).body(created);
@@ -87,6 +73,9 @@ public class TaskController {
 
     @PutMapping("/tasks/{id}")
     public ResponseEntity<?> updateTask(@PathVariable long id, @RequestBody @Valid TaskUpdateRequest request) {
+        if (!request.titleProvided()) {
+            return problem(400, "Malformed request", "title is required.");
+        }
         try {
             Task updated = taskService.updateTask(id, request.title(), request.description(), request.state(), request.tags());
             return ResponseEntity.ok(updated);
@@ -117,19 +106,20 @@ public class TaskController {
 
     @JsonIgnoreProperties(ignoreUnknown = false)
     public static class TaskCreateRequest {
-        @NotBlank @Size(max = 200)
+        @Size(max = 200)
         private String title;
-        @Size(max = 2000)
+        private boolean titleProvided;
+        @NotNull @Size(max = 2000)
         private String description = "";
-        private List<@Size(min = 1, max = 50) String> tags = List.of();
+        @NotNull
+        private List<@NotNull @Size(min = 1, max = 50) String> tags = List.of();
 
         public String title() { return title; }
+        public boolean titleProvided() { return titleProvided; }
         public String description() { return description; }
         public List<String> tags() { return tags; }
-        public void setTitle(String title) { this.title = title; }
-        @JsonSetter(nulls = Nulls.FAIL)
+        public void setTitle(String title) { this.title = title; this.titleProvided = true; }
         public void setDescription(String description) { this.description = description; }
-        @JsonSetter(nulls = Nulls.FAIL)
         public void setTags(List<String> tags) { this.tags = tags; }
         @JsonAnySetter
         public void rejectUnknown(String name, Object value) { throw new IllegalArgumentException("Unknown field: " + name); }
@@ -137,20 +127,22 @@ public class TaskController {
 
     @JsonIgnoreProperties(ignoreUnknown = false)
     public static class TaskUpdateRequest {
-        @NotBlank @Size(max = 200)
+        @Size(max = 200)
         private String title;
+        private boolean titleProvided;
         @NotNull @Size(max = 2000)
         private String description;
         @NotNull
         private WorkflowState state;
         @NotNull
-        private List<@Size(min = 1, max = 50) String> tags;
+        private List<@NotNull @Size(min = 1, max = 50) String> tags;
 
         public String title() { return title; }
+        public boolean titleProvided() { return titleProvided; }
         public String description() { return description; }
         public WorkflowState state() { return state; }
         public List<String> tags() { return tags; }
-        public void setTitle(String title) { this.title = title; }
+        public void setTitle(String title) { this.title = title; this.titleProvided = true; }
         public void setDescription(String description) { this.description = description; }
         public void setState(WorkflowState state) { this.state = state; }
         public void setTags(List<String> tags) { this.tags = tags; }
@@ -159,7 +151,15 @@ public class TaskController {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = false)
-    public record TaskStateUpdateRequest(@NotNull WorkflowState state) {}
+    public static class TaskStateUpdateRequest {
+        @NotNull
+        private WorkflowState state;
+
+        public WorkflowState state() { return state; }
+        public void setState(WorkflowState state) { this.state = state; }
+        @JsonAnySetter
+        public void rejectUnknown(String name, Object value) { throw new IllegalArgumentException("Unknown field: " + name); }
+    }
 
     private ResponseEntity<ProblemDetails> problem(int status, String title, String detail) {
         return ResponseEntity.status(status)

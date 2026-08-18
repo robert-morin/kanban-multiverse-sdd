@@ -1,6 +1,6 @@
 package com.example.kanban.api;
 
-import com.example.kanban.domain.WorkflowState;
+import com.example.kanban.config.ApplicationProperties;
 import com.example.kanban.repository.InMemoryTaskRepository;
 import com.example.kanban.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,10 +24,18 @@ class TaskControllerTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.standaloneSetup(
-                new TaskController(new TaskService(new InMemoryTaskRepository())),
+                new TaskController(new TaskService(new InMemoryTaskRepository()), testProperties()),
                 new HealthController()
         ).setControllerAdvice(new ApiExceptionHandler()).build();
     }
+
+        private static ApplicationProperties testProperties() {
+                ApplicationProperties properties = new ApplicationProperties();
+                properties.setFrameworkName("Spring Boot");
+                properties.setFrameworkVersion("3.3.3");
+                properties.setVersion("1.0.0-preview");
+                return properties;
+        }
 
     @Test
     void createUpdateMoveAndDeleteHaveContractStatuses() throws Exception {

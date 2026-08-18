@@ -14,8 +14,8 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _get(url: str):
-    response = requests.get(url, timeout=10)
+def _get(url: str, headers=None):
+    response = requests.get(url, headers=headers, timeout=10)
     return response
 
 
@@ -99,6 +99,61 @@ def test_validation_errors(base_url):
     unknown = _post(f"{base_url}/api/v1/tasks", {"title": "valid", "unexpected": True})
     assert unknown.status_code in {400, 422}
     assert_problem_details(unknown)
+
+    missing_title = _post(f"{base_url}/api/v1/tasks", {"description": "details", "tags": []})
+    assert missing_title.status_code == 400
+    assert_problem_details(missing_title)
+
+    blank_title = _post(f"{base_url}/api/v1/tasks", {"title": "   "})
+    assert blank_title.status_code == 422
+    assert_problem_details(blank_title)
+
+    created = _post(f"{base_url}/api/v1/tasks", {"title": "Strict task"}).json()
+    update_unknown = _put(f"{base_url}/api/v1/tasks/{created['id']}", {
+        "title": "Strict task", "description": "details", "state": "To Do", "tags": [], "unexpected": True
+    })
+    assert update_unknown.status_code in {400, 422}
+    assert_problem_details(update_unknown)
+
+    state_unknown = requests.put(
+        f"{base_url}/api/v1/tasks/{created['id']}/state",
+        json={"state": "Done", "unexpected": True},
+        timeout=10,
+    )
+    assert state_unknown.status_code in {400, 422}
+    assert_problem_details(state_unknown)
+
+    null_tag = _post(f"{base_url}/api/v1/tasks", {"title": "Null tag", "tags": [None]})
+    assert null_tag.status_code == 422
+    assert_problem_details(null_tag)
+
+    not_found = _get(f"{base_url}/api/v1/tasks/999999")
+    assert not_found.status_code == 404
+    assert_problem_details(not_found)
+
+    method_not_allowed = requests.post(f"{base_url}/api/v1/health", timeout=10)
+    assert method_not_allowed.status_code == 405
+    assert_problem_details(method_not_allowed)
+
+    unsupported = requests.post(
+        f"{base_url}/api/v1/tasks",
+        data="{\"title\":\"Task\"}",
+        headers={"Content-Type": "text/plain"},
+        timeout=10,
+    )
+    assert unsupported.status_code == 415
+    assert_problem_details(unsupported)
+
+    preflight = requests.options(
+        f"{base_url}/api/v1/tasks",
+        headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"},
+        timeout=10,
+    )
+    assert preflight.status_code in {200, 204}
+    assert preflight.headers.get("Access-Control-Allow-Origin") == "http://localhost:3000"
+
+    denied = _get(f"{base_url}/api/v1/health", {"Origin": "http://evil.example"})
+    assert "Access-Control-Allow-Origin" not in denied.headers
 
 
 def assert_problem_details(response):

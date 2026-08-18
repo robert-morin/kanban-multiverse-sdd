@@ -35,7 +35,9 @@ def register_routes(app, task_service: TaskService) -> None:
         unknown = set(data) - {"title", "description", "tags"}
         if unknown:
             return problem(400, "Malformed request", f"Unknown fields: {', '.join(sorted(unknown))}.")
-        if "title" in data and data["title"] is None:
+        if "title" not in data:
+            return problem(400, "Malformed request", "title is required.")
+        if data["title"] is None:
             return problem(422, "Validation failed", "title must not be null.")
         if ("description" in data and data["description"] is None) or ("tags" in data and data["tags"] is None):
             return problem(422, "Validation failed", "description and tags must not be null.")
@@ -164,8 +166,6 @@ def register_routes(app, task_service: TaskService) -> None:
         try:
             moved = task_service.move_task(task_id, data["state"])
             return jsonify(moved.to_dict())
-        except KeyError:
-            return jsonify({"error": "State is required"}), 422
         except ValueError as exc:
             return problem(404, "Not found", str(exc)) if "Task not found" in str(exc) else problem(422, "Validation failed", str(exc))
 

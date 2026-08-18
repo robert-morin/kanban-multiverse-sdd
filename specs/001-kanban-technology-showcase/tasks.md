@@ -97,6 +97,11 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T043j [P] Make Flask CORS read ALLOWED_ORIGINS from backend/python-flask/app/config.py and add allowed-origin, disallowed-origin, and OPTIONS preflight tests
 - [x] T043k [P] Simplify Flask state movement validation in backend/python-flask/app/api/task_api.py to validate only the required state field and return problem details for all service errors
 - [x] T043l Add full Spring application-context metadata and CORS integration tests in backend/java-spring-boot/src/test/java/.../api/ to verify property binding without the standalone test fallback constructor
+- [x] T043m [P] Reject unknown fields on Java and Flask `PUT /api/v1/tasks/{id}` and `PUT /api/v1/tasks/{id}/state` requests; add shared contract cases for each endpoint that require HTTP 400 or 422, `Content-Type: application/problem+json`, and RFC 9457 `type`, `title`, `status`, and `detail` fields
+- [x] T043n [P] Align explicit-null behavior across both backends: return HTTP 422 with RFC 9457 problem details for present null title, description, state, tags, or tag elements; return HTTP 400 with RFC 9457 problem details for a missing required create title; distinguish a present blank title as HTTP 422
+- [x] T043o [P] Extend shared contract tests to assert RFC 9457 content type and required `type`, `title`, `status`, and `detail` fields for HTTP 404, 405, and 415 responses, verify disallowed origins receive no CORS allow-origin header, and verify allowed OPTIONS preflight responses include the configured origin and allowed methods/headers
+- [x] T043p Remove the Java `TaskController` test fallback constructor and update standalone tests to inject `ApplicationProperties` explicitly; require full-context metadata tests to remain green so runtime property binding cannot be masked
+- [x] T043q Remove the unreachable Flask state-movement `KeyError` branch and ensure missing state, invalid state, missing task, and service validation errors all return HTTP 422/404 as appropriate with `application/problem+json` and complete RFC 9457 fields
 
 ---
 
@@ -393,9 +398,9 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ## Summary
 
-- **Total Tasks**: 176
+- **Total Tasks**: 181
 - **Phase 1**: 8 tasks
-- **Phase 2**: 48 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 12)
+- **Phase 2**: 53 tasks (Spring Backend: 14, Flask Backend: 14, Shared Contract Tests: 8, Review Remediation: 17)
 - **Phase 3 (US1)**: 83 tasks (Frontend Shared: 6, React: 25, Vue: 25, Tests: 27)
 - **Phase 4 (US2)**: 8 tasks (React: 4, Vue: 4)
 - **Phase 5 (US3)**: 21 tasks (Dockerfiles/Config: 19, Pairing/E2E: 2)
