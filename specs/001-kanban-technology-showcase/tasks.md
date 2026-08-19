@@ -231,14 +231,14 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ### Tests for User Story 2
 
-- [ ] T103 [P] [US2] Create board/list parity test in frontend/typescript-react/src/features/kanban/__tests__/ViewParity.test.tsx: render board view with seed tasks, switch to list, verify every task and field match, switch back to board, verify consistency
-- [ ] T104 [P] [US2] Create board ordering test in frontend/typescript-react/src/features/kanban/__tests__/BoardOrdering.test.tsx: verify board order is by state, then updatedAt desc, then ID asc using test fixtures
-- [ ] T105 [P] [US2] Create list ordering test in frontend/typescript-react/src/features/kanban/__tests__/ListOrdering.test.tsx: verify list order is by Unicode-normalized case-folded title, then ID asc using test fixtures with accent variants and case variations
-- [ ] T106 [P] [US2] Create empty state test in frontend/typescript-react/src/features/kanban/__tests__/EmptyState.test.tsx: verify empty board shows informative message and retain create button
-- [ ] T107 [P] [US2] Create board/list parity test in frontend/typescript-vue/src/features/kanban/__tests__/ViewParity.test.ts: same test as React version
-- [ ] T108 [P] [US2] Create board ordering test in frontend/typescript-vue/src/features/kanban/__tests__/BoardOrdering.test.ts: same test as React version
-- [ ] T109 [P] [US2] Create list ordering test in frontend/typescript-vue/src/features/kanban/__tests__/ListOrdering.test.ts: same test as React version
-- [ ] T110 [P] [US2] Create empty state test in frontend/typescript-vue/src/features/kanban/__tests__/EmptyState.test.ts: same test as React version
+- [x] T103 [P] [US2] Create board/list parity test in frontend/typescript-react/src/features/kanban/__tests__/ViewParity.test.tsx: render board view with seed tasks, switch to list, verify every task and field match, switch back to board, verify consistency
+- [x] T104 [P] [US2] Create board ordering test in frontend/typescript-react/src/features/kanban/__tests__/BoardOrdering.test.tsx: verify board order is by state, then updatedAt desc, then ID asc using test fixtures
+- [x] T105 [P] [US2] Create list ordering test in frontend/typescript-react/src/features/kanban/__tests__/ListOrdering.test.tsx: verify list order is by Unicode-normalized case-folded title, then ID asc using test fixtures with accent variants and case variations
+- [x] T106 [P] [US2] Create empty state test in frontend/typescript-react/src/features/kanban/__tests__/EmptyState.test.tsx: verify empty board shows informative message and retain create button
+- [x] T107 [P] [US2] Create board/list parity test in frontend/typescript-vue/src/features/kanban/__tests__/ViewParity.test.ts: same test as React version
+- [x] T108 [P] [US2] Create board ordering test in frontend/typescript-vue/src/features/kanban/__tests__/BoardOrdering.test.ts: same test as React version
+- [x] T109 [P] [US2] Create list ordering test in frontend/typescript-vue/src/features/kanban/__tests__/ListOrdering.test.ts: same test as React version
+- [x] T110 [P] [US2] Create empty state test in frontend/typescript-vue/src/features/kanban/__tests__/EmptyState.test.ts: same test as React version
 
 **Checkpoint at US2 completion**: Board and list views show identical task data with correct ordering. View switching is immediate and consistent.
 
