@@ -313,14 +313,14 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ### Accessibility & Responsive Design Validation
 
-- [ ] T140 [P] Run axe-core accessibility audit in Playwright tests for both React and Vue frontends at desktop and mobile viewports, assert no critical violations
-- [ ] T141 [P] Verify keyboard-only navigation works for all primary workflows: create task (Tab to form, Enter to submit), edit task (Tab through modal fields, Shift+Tab to navigate backwards), move task (keyboard state control, arrow keys or select dropdown), delete task (Tab to button, Enter to confirm), switch views (Tab to button, Enter to switch), no unreachable controls
-- [ ] T142 [P] Verify responsive layout at desktop (1280x720), tablet (768x1024), and mobile (375x667) viewports: no content overflow, no truncation of critical fields, task cards readable, modal centered and scrollable, no lost functionality on smaller screens
-- [ ] T143 Test focus management: focus visible on interactive elements, focus moves logically through modal/form, no focus trap except intentional modal, focus returns to trigger after modal close, focus management documented
+- [x] T140 [P] Run axe-core accessibility audit in Playwright tests for both React and Vue frontends at desktop and mobile viewports, assert no critical violations
+- [x] T141 [P] Verify keyboard-only navigation works for all primary workflows: create task (Tab to form, Enter to submit), edit task (Tab through modal fields, Shift+Tab to navigate backwards), move task (keyboard state control, arrow keys or select dropdown), delete task (Tab to button, Enter to confirm), switch views (Tab to button, Enter to switch), no unreachable controls
+- [x] T142 [P] Verify responsive layout at desktop (1280x720), tablet (768x1024), and mobile (375x667) viewports: no content overflow, no truncation of critical fields, task cards readable, modal centered and scrollable, no lost functionality on smaller screens
+- [x] T143 Test focus management: focus visible on interactive elements, focus moves logically through modal/form, no focus trap except intentional modal, focus returns to trigger after modal close, focus management documented
 
 ### Requirement Traceability & Gate Verification
 
-- [ ] T144 Create tests/requirement-traceability.md mapping every FR-* and SC-* from spec.md to test locations: FR-001 (local-only, no hosted) → contract tests, Dockerfile tests; FR-002 (create task) → backend/frontend unit tests, Playwright; FR-003 (edit/delete) → modal component tests, Playwright; etc.
+- [x] T144 Create tests/requirement-traceability.md mapping every FR-* and SC-* from spec.md to test locations: FR-001 (local-only, no hosted) → contract tests, Dockerfile tests; FR-002 (create task) → backend/frontend unit tests, Playwright; FR-003 (edit/delete) → modal component tests, Playwright; etc.
 - [ ] T145 Verify FR-001 through FR-016a: local-only, no accounts, no collaboration; title/description bounds; edit modal; state transitions; board/list views; backend authority; seed data reset on restart; Dockerfiles per variant; REST contract; API contract tests; metadata display; accessibility; automated tests; four-pairing validation
 - [ ] T146 Verify SC-001: user can create, move, edit, delete task in under 3 minutes via Playwright timer per pairing
 - [ ] T147 Verify SC-002: all five seed tasks match contracts/seed-tasks.json identically in both views after fresh backend start
@@ -332,10 +332,10 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ### Documentation Updates
 
-- [ ] T153 Verify README.md is current: purpose, requirements, quick start for each pairing, test-runner usage, port reference, requirements traceability link
-- [ ] T154 Update specs/001-kanban-technology-showcase/README.md if missing: summarize feature, link to plan.md, spec.md, data-model.md, contracts/openapi.yaml, quickstart.md
-- [ ] T155 Verify contracts/README.md documents: canonical fixture location and mutation rules, OpenAPI version, REST contract summary, how to validate with @redocly/cli
-- [ ] T156 Verify tests/README.md documents: contract test execution (pytest), backend unit test execution (mvn test, pytest), frontend unit test execution (npm test), E2E test execution (npm run test:e2e or Playwright runner), Docker smoke test execution
+- [x] T153 Verify README.md is current: purpose, requirements, quick start for each pairing, test-runner usage, port reference, requirements traceability link
+- [x] T154 Update specs/001-kanban-technology-showcase/README.md if missing: summarize feature, link to plan.md, spec.md, data-model.md, contracts/openapi.yaml, quickstart.md
+- [x] T155 Verify contracts/README.md documents: canonical fixture location and mutation rules, OpenAPI version, REST contract summary, how to validate with @redocly/cli
+- [x] T156 Verify tests/README.md documents: contract test execution (pytest), backend unit test execution (mvn test, pytest), frontend unit test execution (npm test), E2E test execution (npm run test:e2e or Playwright runner), Docker smoke test execution
 
 ### Final Validation & Success Gate
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import type { Task, WorkflowState } from '../../types';
 
 const props = defineProps<{ mode: 'create' | 'edit'; task: Partial<Task> | null; open: boolean }>();
@@ -11,6 +11,8 @@ const description = ref('');
 const state = ref<WorkflowState>('To Do');
 const tagsInput = ref('');
 const errors = ref<Record<string, string>>({});
+const titleInput = ref<HTMLInputElement | null>(null);
+const previouslyFocused = ref<HTMLElement | null>(null);
 
 watch(() => props.task, () => {
   title.value = props.task?.title ?? '';
@@ -19,6 +21,17 @@ watch(() => props.task, () => {
   tagsInput.value = (props.task?.tags ?? []).join(', ');
   errors.value = {};
 }, { immediate: true });
+
+watch(() => props.open, async (open) => {
+  if (open) {
+    previouslyFocused.value = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    await nextTick();
+    titleInput.value?.focus();
+  } else if (previouslyFocused.value?.isConnected) {
+    previouslyFocused.value.focus();
+    previouslyFocused.value = null;
+  }
+});
 
 function validate() {
   const nextErrors: Record<string, string> = {};
@@ -61,14 +74,14 @@ const modalTitle = computed(() => (props.mode === 'create' ? 'Create task' : 'Ed
       <div class="form-grid">
         <div class="field">
           <label for="task-title">Title</label>
-          <input id="task-title" v-model="title" />
-          <span v-if="errors.title" class="error-text">{{ errors.title }}</span>
+          <input ref="titleInput" id="task-title" v-model="title" :aria-describedby="errors.title ? 'task-title-error' : undefined" />
+          <span v-if="errors.title" id="task-title-error" class="error-text">{{ errors.title }}</span>
         </div>
 
         <div class="field">
           <label for="task-description">Description</label>
-          <textarea id="task-description" v-model="description" />
-          <span v-if="errors.description" class="error-text">{{ errors.description }}</span>
+          <textarea id="task-description" v-model="description" :aria-describedby="errors.description ? 'task-description-error' : undefined" />
+          <span v-if="errors.description" id="task-description-error" class="error-text">{{ errors.description }}</span>
         </div>
 
         <div class="field">
@@ -80,8 +93,8 @@ const modalTitle = computed(() => (props.mode === 'create' ? 'Create task' : 'Ed
 
         <div class="field">
           <label for="task-tags">Tags</label>
-          <input id="task-tags" v-model="tagsInput" />
-          <span v-if="errors.tags" class="error-text">{{ errors.tags }}</span>
+          <input id="task-tags" v-model="tagsInput" :aria-describedby="errors.tags ? 'task-tags-error' : undefined" />
+          <span v-if="errors.tags" id="task-tags-error" class="error-text">{{ errors.tags }}</span>
         </div>
 
         <div class="field read-only">

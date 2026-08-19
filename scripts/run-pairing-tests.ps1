@@ -71,6 +71,20 @@ foreach ($entry in $selected) {
         Ensure-Available "$($entry.frontendOrigin)/" | Out-Null
         Ensure-Available "$($entry.frontendOrigin)/api/v1/health" | Out-Null
 
+        $playwrightLog = Join-Path $resultDir 'playwright.log'
+        $env:TEST_BASE_URL = $entry.frontendOrigin
+        Push-Location $root
+        try {
+            $playwrightOutput = & npx playwright test -c tests/e2e/playwright.config.ts --project=desktop --project=mobile 2>&1
+            $playwrightOutput | Set-Content -Path $playwrightLog
+            if ($LASTEXITCODE -ne 0) {
+                throw "Playwright checks failed for $($entry.name). See $playwrightLog"
+            }
+        }
+        finally {
+            Pop-Location
+        }
+
         Write-Host "PASS $($entry.name): frontend at $($entry.frontendOrigin), backend at $($entry.proxyTarget)"
     }
     finally {

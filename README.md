@@ -93,6 +93,15 @@ The canonical contract is in [specs/001-kanban-technology-showcase/contracts/ope
 - E2E tests: Playwright
 - Smoke tests: PowerShell script in [tests/docker/smoke.ps1](tests/docker/smoke.ps1)
 - Pairing runner: [scripts/run-pairing-tests.ps1](scripts/run-pairing-tests.ps1)
+- Requirement traceability: [tests/requirement-traceability.md](tests/requirement-traceability.md)
+
+For Phase N validation, run the frontend test suites, then use the Playwright projects for the desktop and mobile accessibility, keyboard/focus, and responsive checks:
+
+```bash
+npx playwright test -c tests/e2e/playwright.config.ts tests/e2e/phase-n.spec.ts
+```
+
+The Phase N suite uses `@axe-core/playwright` and fails on critical violations. The modal tests also verify focus enters the title field and returns to the trigger after closing.
 
 Production frontend containers serve the React or Vue build through nginx and proxy `/api/` to the backend configured by the runtime `BACKEND_URL` environment variable. The Docker smoke suite verifies both the static shell and the API proxy for all four frontend/backend pairings.
 

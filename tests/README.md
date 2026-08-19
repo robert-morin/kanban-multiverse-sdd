@@ -42,8 +42,18 @@ npm install
 npx playwright test -c tests/e2e/playwright.config.ts
 ```
 
+Phase N accessibility, keyboard/focus, and responsive checks:
+
+```bash
+npx playwright test -c tests/e2e/playwright.config.ts tests/e2e/phase-n.spec.ts
+```
+
+The configured desktop (`1280x720`) and mobile (`375x667`) projects run the same checks. The accessibility assertion uses `@axe-core/playwright` and fails on critical violations.
+
 ## Docker smoke tests
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "tests/docker/smoke.ps1"
 ```
+
+See [requirement-traceability.md](requirement-traceability.md) for the mapping from every functional requirement and success criterion to its validation evidence.

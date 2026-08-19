@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Task, WorkflowState } from '../../types';
 
 type TaskModalProps = {
@@ -13,6 +13,8 @@ type TaskModalProps = {
 const states: WorkflowState[] = ['To Do', 'In Progress', 'Done'];
 
 export function TaskModal({ mode, task, open, onClose, onSave, onDelete }: TaskModalProps) {
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const [title, setTitle] = useState(task?.title ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
   const [state, setState] = useState<WorkflowState>((task?.state as WorkflowState) ?? 'To Do');
@@ -26,6 +28,18 @@ export function TaskModal({ mode, task, open, onClose, onSave, onDelete }: TaskM
     setTagsInput((task?.tags ?? []).join(', '));
     setErrors({});
   }, [task, open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    previouslyFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    titleInputRef.current?.focus();
+
+    return () => {
+      if (previouslyFocusedRef.current?.isConnected) previouslyFocusedRef.current.focus();
+      previouslyFocusedRef.current = null;
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -62,14 +76,14 @@ export function TaskModal({ mode, task, open, onClose, onSave, onDelete }: TaskM
         <div className="form-grid">
           <div className="field">
             <label htmlFor="task-title">Title</label>
-            <input id="task-title" value={title} onChange={(e) => setTitle(e.target.value)} />
-            {errors.title && <span className="error-text">{errors.title}</span>}
+            <input ref={titleInputRef} id="task-title" value={title} onChange={(e) => setTitle(e.target.value)} aria-describedby={errors.title ? 'task-title-error' : undefined} />
+            {errors.title && <span id="task-title-error" className="error-text">{errors.title}</span>}
           </div>
 
           <div className="field">
             <label htmlFor="task-description">Description</label>
-            <textarea id="task-description" value={description} onChange={(e) => setDescription(e.target.value)} />
-            {errors.description && <span className="error-text">{errors.description}</span>}
+            <textarea id="task-description" value={description} onChange={(e) => setDescription(e.target.value)} aria-describedby={errors.description ? 'task-description-error' : undefined} />
+            {errors.description && <span id="task-description-error" className="error-text">{errors.description}</span>}
           </div>
 
           <div className="field">
@@ -83,8 +97,8 @@ export function TaskModal({ mode, task, open, onClose, onSave, onDelete }: TaskM
 
           <div className="field">
             <label htmlFor="task-tags">Tags</label>
-            <input id="task-tags" value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} />
-            {errors.tags && <span className="error-text">{errors.tags}</span>}
+            <input id="task-tags" value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} aria-describedby={errors.tags ? 'task-tags-error' : undefined} />
+            {errors.tags && <span id="task-tags-error" className="error-text">{errors.tags}</span>}
           </div>
 
           <div className="field read-only">
