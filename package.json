@@ -1,0 +1,13 @@
+{
+  "name": "kanban-multiverse-sdd",
+  "private": true,
+  "version": "1.0.0-preview",
+  "scripts": {
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:e2e:headed": "playwright test -c tests/e2e/playwright.config.ts --headed"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.51.1"
+  }
+}
