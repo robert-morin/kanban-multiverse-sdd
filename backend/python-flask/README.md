@@ -14,7 +14,7 @@ cd backend/python-flask
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-flask --app app run --debug --port 5000
+flask --app wsgi run --debug --port 5000
 ```
 
 The application runs on http://localhost:5000 by default.

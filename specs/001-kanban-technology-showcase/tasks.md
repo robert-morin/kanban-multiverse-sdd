@@ -138,36 +138,36 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 
 ### React Frontend Implementation
 
-- [ ] T050 Create frontend/typescript-react/package.json with Vite, React 19.x, TypeScript 5.9.x, Vitest, @testing-library/react, and @testing-library/user-event
-- [ ] T050a Create frontend/typescript-react/index.html mounting the root app element and loading /src/main.tsx so Vite serves the React app at `/`
-- [ ] T050b Create frontend/typescript-react/tsconfig.json, frontend/typescript-react/tsconfig.node.json, and frontend/typescript-react/vite-env.d.ts for the Vite + React TypeScript toolchain
-- [ ] T050c Create frontend/typescript-react/.env.example with VITE_BACKEND_BASE_URL, VITE_FRONTEND_NAME, VITE_FRONTEND_FRAMEWORK_VERSION, and VITE_FRONTEND_APP_VERSION defaults for local development
-- [ ] T051 Create frontend/typescript-react/README.md documenting Node.js 24 LTS requirement, local port (e.g., 3000), startup command, BACKEND_BASE_URL and ALLOWED_ORIGINS environment variables, and technology metadata configuration
-- [ ] T052 [P] Create API service in frontend/typescript-react/src/services/api.ts implementing fetch wrapper with error handling, headers, and methods for GET/POST/PUT/DELETE requests to backend endpoints
-- [ ] T053 [P] Create types in frontend/typescript-react/src/types/index.ts for Task, WorkflowState, Board, TechnologyMetadata, and ViewMode
-- [ ] T054 [P] Create task store/context in frontend/typescript-react/src/features/kanban/context/TaskContext.tsx managing tasks state, fetch operations, create, update, delete, and listeners for backend changes
-- [ ] T055 [P] Create ordering utilities in frontend/typescript-react/src/features/kanban/utils/ordering.ts: `orderTasksForBoard` (state order, updatedAt desc, ID asc) and `orderTasksForList` (normalized-title case-insensitive, ID asc) with Unicode normalization (NFC) and case folding
-- [ ] T056 Create TaskCard component in frontend/typescript-react/src/features/kanban/components/TaskCard.tsx displaying task id, title, state, tags; click to open modal
-- [ ] T057 Create BoardView component in frontend/typescript-react/src/features/kanban/components/BoardView.tsx grouping tasks by state columns (To Do, In Progress, Done), applying board ordering, supporting drag-and-drop for pointer users
-- [ ] T058 Create ListView component in frontend/typescript-react/src/features/kanban/components/ListView.tsx showing all tasks as rows with id, title, state, tags; applying list ordering
-- [ ] T059 Create TaskModal component in frontend/typescript-react/src/features/kanban/components/TaskModal.tsx for create and edit: editable fields (title, description, state, tags), read-only fields (id, createdAt, updatedAt), validation errors, save button, cancel button (clears unsaved modal state), and delete with confirmation dialog
-- [ ] T060 Create KeyboardStateControl component in frontend/typescript-react/src/features/kanban/components/KeyboardStateControl.tsx providing accessible non-drag state movement via select/buttons for keyboard and assistive technology users, achieving the same result as drag-and-drop
-- [ ] T061 Create ViewModeSwitcher component in frontend/typescript-react/src/features/kanban/components/ViewModeSwitcher.tsx with buttons/tabs to switch between board and list views
-- [ ] T062 Create MetadataDisplay component in frontend/typescript-react/src/features/kanban/components/MetadataDisplay.tsx displaying frontend technology, frontend framework version, frontend app version (from env), backend technology, backend framework version, backend app version (from backend metadata)
-- [ ] T063 Create KanbanApp root component in frontend/typescript-react/src/features/kanban/KanbanApp.tsx composing all views, handling errors, empty state, and loading state; fetch metadata on startup and verify backend connectivity
-- [ ] T064 [P] Create unit tests in frontend/typescript-react/src/features/kanban/utils/__tests__/ordering.test.ts for board ordering (updated_at desc, ID asc per state) and list ordering (normalized title case-insensitive, ID asc)
-- [ ] T065 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskCard.test.tsx: render with all fields, click opens modal, tags display
-- [ ] T066 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/BoardView.test.tsx: render all states, apply board ordering, grouping by state, drag-and-drop smoke test with drag target validation
-- [ ] T067 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ListView.test.tsx: render all tasks, apply list ordering, columns show id/title/state/tags
-- [ ] T068 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskModal.test.tsx: create modal, edit modal, title/description/tags validation, state selection, read-only fields, save/cancel/delete workflows, delete confirmation
-- [ ] T069 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/KeyboardStateControl.test.tsx: keyboard-only state movement, no mouse required, same result as drag-and-drop
-- [ ] T070 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ViewModeSwitcher.test.tsx: toggle between board and list, state is maintained when switching
-- [ ] T071 Create integration tests in frontend/typescript-react/src/features/kanban/__tests__/KanbanApp.integration.test.tsx: fetch seed data, render board/list, create/update/delete workflows, error states, view switching, metadata accuracy
-- [ ] T072 Configure frontend/typescript-react/vitest.config.ts for unit and component test execution
-- [ ] T073 Configure frontend/typescript-react/vite.config.ts with VITE_BACKEND_BASE_URL, VITE_FRONTEND_NAME, VITE_FRONTEND_FRAMEWORK_VERSION, VITE_FRONTEND_APP_VERSION from environment
-- [ ] T074 Update frontend/typescript-react/src/main.tsx to inject environment variables for technology metadata
-- [ ] T075 Run React component and integration tests against local Spring Boot backend: `npm test` - all must pass
-- [ ] T076 Run React component and integration tests against local Flask backend: `npm test` - all must pass (confirming React+Flask parity)
+- [x] T050 Create frontend/typescript-react/package.json with Vite, React 19.x, TypeScript 5.9.x, Vitest, @testing-library/react, and @testing-library/user-event
+- [x] T050a Create frontend/typescript-react/index.html mounting the root app element and loading /src/main.tsx so Vite serves the React app at `/`
+- [x] T050b Create frontend/typescript-react/tsconfig.json, frontend/typescript-react/tsconfig.node.json, and frontend/typescript-react/vite-env.d.ts for the Vite + React TypeScript toolchain
+- [x] T050c Create frontend/typescript-react/.env.example with VITE_BACKEND_BASE_URL, VITE_FRONTEND_NAME, VITE_FRONTEND_FRAMEWORK_VERSION, and VITE_FRONTEND_APP_VERSION defaults for local development
+- [x] T051 Create frontend/typescript-react/README.md documenting Node.js 24 LTS requirement, local port (e.g., 3000), startup command, BACKEND_BASE_URL and ALLOWED_ORIGINS environment variables, and technology metadata configuration
+- [x] T052 [P] Create API service in frontend/typescript-react/src/services/api.ts implementing fetch wrapper with error handling, headers, and methods for GET/POST/PUT/DELETE requests to backend endpoints
+- [x] T053 [P] Create types in frontend/typescript-react/src/types/index.ts for Task, WorkflowState, Board, TechnologyMetadata, and ViewMode
+- [x] T054 [P] Create task store/context in frontend/typescript-react/src/features/kanban/context/TaskContext.tsx managing tasks state, fetch operations, create, update, delete, and listeners for backend changes
+- [x] T055 [P] Create ordering utilities in frontend/typescript-react/src/features/kanban/utils/ordering.ts: `orderTasksForBoard` (state order, updatedAt desc, ID asc) and `orderTasksForList` (normalized-title case-insensitive, ID asc) with Unicode normalization (NFC) and case folding
+- [x] T056 Create TaskCard component in frontend/typescript-react/src/features/kanban/components/TaskCard.tsx displaying task id, title, state, tags; click to open modal
+- [x] T057 Create BoardView component in frontend/typescript-react/src/features/kanban/components/BoardView.tsx grouping tasks by state columns (To Do, In Progress, Done), applying board ordering, supporting drag-and-drop for pointer users
+- [x] T058 Create ListView component in frontend/typescript-react/src/features/kanban/components/ListView.tsx showing all tasks as rows with id, title, state, tags; applying list ordering
+- [x] T059 Create TaskModal component in frontend/typescript-react/src/features/kanban/components/TaskModal.tsx for create and edit: editable fields (title, description, state, tags), read-only fields (id, createdAt, updatedAt), validation errors, save button, cancel button (clears unsaved modal state), and delete with confirmation dialog
+- [x] T060 Create KeyboardStateControl component in frontend/typescript-react/src/features/kanban/components/KeyboardStateControl.tsx providing accessible non-drag state movement via select/buttons for keyboard and assistive technology users, achieving the same result as drag-and-drop
+- [x] T061 Create ViewModeSwitcher component in frontend/typescript-react/src/features/kanban/components/ViewModeSwitcher.tsx with buttons/tabs to switch between board and list views
+- [x] T062 Create MetadataDisplay component in frontend/typescript-react/src/features/kanban/components/MetadataDisplay.tsx displaying frontend technology, frontend framework version, frontend app version (from env), backend technology, backend framework version, backend app version (from backend metadata)
+- [x] T063 Create KanbanApp root component in frontend/typescript-react/src/features/kanban/KanbanApp.tsx composing all views, handling errors, empty state, and loading state; fetch metadata on startup and verify backend connectivity
+- [x] T064 [P] Create unit tests in frontend/typescript-react/src/features/kanban/utils/__tests__/ordering.test.ts for board ordering (updated_at desc, ID asc per state) and list ordering (normalized title case-insensitive, ID asc)
+- [x] T065 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskCard.test.tsx: render with all fields, click opens modal, tags display
+- [x] T066 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/BoardView.test.tsx: render all states, apply board ordering, grouping by state, drag-and-drop smoke test with drag target validation
+- [x] T067 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ListView.test.tsx: render all tasks, apply list ordering, columns show id/title/state/tags
+- [x] T068 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/TaskModal.test.tsx: create modal, edit modal, title/description/tags validation, state selection, read-only fields, save/cancel/delete workflows, delete confirmation
+- [x] T069 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/KeyboardStateControl.test.tsx: keyboard-only state movement, no mouse required, same result as drag-and-drop
+- [x] T070 [P] Create component tests in frontend/typescript-react/src/features/kanban/__tests__/ViewModeSwitcher.test.tsx: toggle between board and list, state is maintained when switching
+- [x] T071 Create integration tests in frontend/typescript-react/src/features/kanban/__tests__/KanbanApp.integration.test.tsx: fetch seed data, render board/list, create/update/delete workflows, error states, view switching, metadata accuracy
+- [x] T072 Configure frontend/typescript-react/vitest.config.ts for unit and component test execution
+- [x] T073 Configure frontend/typescript-react/vite.config.ts with VITE_BACKEND_BASE_URL, VITE_FRONTEND_NAME, VITE_FRONTEND_FRAMEWORK_VERSION, VITE_FRONTEND_APP_VERSION from environment
+- [x] T074 Update frontend/typescript-react/src/main.tsx to inject environment variables for technology metadata
+- [x] T075 Run React component and integration tests against local Spring Boot backend: `npm test` - all must pass
+- [x] T076 Run React component and integration tests against local Flask backend: `npm test` - all must pass (confirming React+Flask parity)
 
 ### Vue Frontend Implementation
 
