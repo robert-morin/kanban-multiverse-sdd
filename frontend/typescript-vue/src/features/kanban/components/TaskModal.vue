@@ -42,6 +42,10 @@ function handleSave() {
   });
 }
 
+function handleDelete() {
+  if (window.confirm('Delete this task?')) emit('delete');
+}
+
 const modalTitle = computed(() => (props.mode === 'create' ? 'Create task' : 'Edit task'));
 
 </script>
@@ -98,7 +102,7 @@ const modalTitle = computed(() => (props.mode === 'create' ? 'Create task' : 'Ed
 
       <div class="modal-actions">
         <div class="button-row">
-          <button v-if="props.mode === 'edit'" type="button" class="danger-button" @click="emit('delete')">Delete</button>
+          <button v-if="props.mode === 'edit'" type="button" class="danger-button" @click="handleDelete">Delete</button>
         </div>
         <div class="button-row">
           <button type="button" class="secondary-button" @click="emit('close')">Cancel</button>

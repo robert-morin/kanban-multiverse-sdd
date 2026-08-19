@@ -13,8 +13,8 @@ const tasks = [
 describe('BoardView', () => {
   it('renders the fixed states', () => {
     render(BoardView, { props: { tasks } });
-    expect(screen.getByText('To Do')).toBeInTheDocument();
-    expect(screen.getByText('In Progress')).toBeInTheDocument();
-    expect(screen.getByText('Done')).toBeInTheDocument();
+    expect(screen.getByTestId('board-column-To Do')).toBeInTheDocument();
+    expect(screen.getByTestId('board-column-In Progress')).toBeInTheDocument();
+    expect(screen.getByTestId('board-column-Done')).toBeInTheDocument();
   });
 });

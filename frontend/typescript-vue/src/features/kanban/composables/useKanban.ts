@@ -74,6 +74,9 @@ export function useKanban() {
     setViewMode: (value: ViewMode) => {
       viewMode.value = value;
     },
+    setError: (message: string) => {
+      error.value = message;
+    },
     loadBoard,
     createTask,
     updateTask,

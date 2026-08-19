@@ -35,7 +35,7 @@ export function KanbanApp() {
     if (modalMode === 'create') {
       await createTask({ title: payload.title, description: payload.description, tags: payload.tags });
     } else if (selectedTask) {
-      await updateTask(selectedTask.id, { ...payload, id: selectedTask.id });
+      await updateTask(selectedTask.id, payload);
     }
     setModalOpen(false);
   }
