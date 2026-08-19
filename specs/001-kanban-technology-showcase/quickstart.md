@@ -65,7 +65,15 @@ Runner interface:
 - Exit code `0` means all requested stages pass; nonzero means startup, readiness, smoke, or browser validation failed.
 - Readiness timeout is 60 seconds per process. `-KeepProcesses` is available for local debugging only.
 
-Local CORS must allow only the configured frontend origin or origins supplied through `ALLOWED_ORIGINS`; browser pairing tests must verify a configured origin succeeds.
+Local CORS must allow only the configured frontend origin or origins supplied through `ALLOWED_ORIGINS`; direct cross-origin backend checks must verify a configured origin succeeds. During Vite development, use same-origin `/api` requests through `VITE_PROXY_TARGET`, so the browser does not need a CORS rule for a changing LAN address.
+
+For a LAN smoke check, start the backend and Vite frontend, then run:
+
+```powershell
+.\tests\e2e\lan-proxy-smoke.ps1 -FrontendUrl http://<current-lan-address>:3000/
+```
+
+The check loads the frontend shell and requests `/api/v1/health` through the frontend origin. A successful response verifies that the browser-facing URL does not contain a fixed backend IP; the Vite proxy owns the backend target.
 
 Run semantic contract validation before backend implementation is considered complete:
 

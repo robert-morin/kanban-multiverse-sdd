@@ -136,8 +136,8 @@ README.md
 2. Implement the Spring Boot backend and its native tests; make the shared HTTP contract suite pass against it.
 3. Implement the Flask backend against the same contract and canonical fixture; run the same contract suite against both backends.
 4. Add `frontend/shared` styles, fixtures, metadata conventions, and ordering test cases.
-5. Implement the React frontend and component/accessibility tests against each backend.
-6. Implement the Vue frontend and equivalent component/accessibility tests against each backend.
+5. Implement the React frontend and component/accessibility tests against each backend; use same-origin `/api` requests in development and a Vite proxy with a configurable `VITE_PROXY_TARGET` so the browser does not depend on a DHCP-assigned backend address.
+6. Implement the Vue frontend and equivalent component/accessibility tests against each backend using the same relative API paths and configurable Vite proxy behavior.
 7. Add independent Dockerfiles, readiness checks, runtime configuration, and per-variant documentation.
 8. Add the executable pairing matrix, startup/readiness scripts, guaranteed cleanup, and Playwright coverage for all four frontend/backend combinations at desktop and mobile viewports.
 9. Run the final requirement traceability, Docker, accessibility, documentation, and success-criteria gates.
@@ -145,6 +145,8 @@ README.md
 Each step must leave its focused tests passing before the next step begins. Backend parity is an exit criterion before frontend pairing work starts. The pairing runner must start a fresh backend per matrix entry, allocate isolated ports, poll `GET /api/v1/health` with bounded retries, retry `503` responses containing `{"status":"not_ready"}` until seed initialization completes, treat `200` with `{"status":"ok"}` as ready, and report `500`, malformed responses, connection errors, or timeout as startup failures. It must pass runtime metadata configuration, capture logs, and clean up child processes and containers in a `finally` path. It must not depend on Docker Compose. Local CORS must allow only the configured frontend origins through `ALLOWED_ORIGINS`, including preflight and disallowed-origin behavior, and Flask must source the setting from its environment/configuration rather than hardcoding origins. Backend validation must reject missing, null, invalid, wrongly typed, and unknown mutation fields, including unknown fields on state-movement requests and null tag elements, with the documented status and RFC 9457 problem-details shape. Missing request bodies MUST return HTTP 400; missing required fields MUST be distinguished from present-but-invalid values. Unknown JSON fields are malformed request shapes and MUST return HTTP 400; present invalid values MUST return HTTP 422. Service-layer validation must reject null tag elements and explicit null descriptions/tags rather than silently defaulting or discarding them. Shared contract tests must clean up every created task or run against a fresh isolated backend so seed parity is deterministic and test order cannot affect results. Fresh-process seed checks must verify exactly the five canonical tasks. Runtime metadata tests must exercise application property binding in a full Spring context without relying on a test fallback constructor.
 
 Java request boundaries MUST preserve workflow-state values as strings until service validation so invalid state values return HTTP 422; missing tasks MUST remain HTTP 404, and both outcomes MUST be covered by native and shared contract tests.
+
+During local Vite development, frontend API clients MUST use relative `/api/v1` paths by default. Each Vite dev server MUST proxy `/api` to a configurable `VITE_PROXY_TARGET`, defaulting to the backend on the same host, so browsing from `localhost` or a changing LAN address remains same-origin. Pairing scripts MUST set the proxy target to the isolated backend port. Direct absolute backend URLs remain supported for production/static hosting configurations, where the deployment is responsible for routing `/api` and configuring CORS when cross-origin access is intentional.
 
 ### Pairing runner contract
 
@@ -154,6 +156,7 @@ Java request boundaries MUST preserve workflow-state values as strings until ser
 - A 60-second readiness timeout is enforced for each backend and frontend. Backend `503`/`not_ready` responses are retried during this window; `500` responses and malformed health responses fail the stage with diagnostics. Frontend readiness requires `GET /` to return `200`, the application shell to load in the browser, and the browser to complete its initial backend health request; an HTTP server response alone is insufficient.
 - Child processes and containers are stopped on both success and failure; `-KeepProcesses` is optional for local debugging only.
 - The final output summarizes every pairing and identifies failed startup, readiness, smoke, or browser stages.
+- Frontend development servers bind to `0.0.0.0` for LAN access, proxy `/api` to the pairing backend target, and browser checks use the frontend origin rather than embedding a DHCP-assigned backend IP in the client bundle.
 
 ## Requirement-to-Test Traceability
 
@@ -165,7 +168,7 @@ Java request boundaries MUST preserve workflow-state values as strings until ser
 | FR-004d, FR-004e, FR-006, FR-007 | Shared frontend ordering fixtures plus board/list parity assertions in both frontend test suites and Playwright. |
 | FR-008, FR-008c, FR-008d | Backend startup seed parity, current-time timestamp mutation, restart reset, and no-local-storage contract/E2E checks. |
 | FR-009, FR-015 | Component tests, axe-core scans, keyboard-only Playwright flows, responsive desktop/mobile runs, and failure-state tests. |
-| FR-010 through FR-014f | Repository structure checks, Docker smoke tests, OpenAPI contract tests, metadata assertions, and all four pairing runs. |
+| FR-010 through FR-014f | Repository structure checks, Docker smoke tests, OpenAPI contract tests, metadata assertions, same-origin Vite proxy checks, and all four pairing runs from localhost and a LAN frontend origin. |
 | FR-016, FR-016a, SC-005, SC-006, SC-007 | CI/test-runner matrix covering every backend/frontend pairing, required edge cases, view modes, and keyboard workflow. |
 
 ## Success-Criteria Traceability

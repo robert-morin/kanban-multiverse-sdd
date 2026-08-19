@@ -106,6 +106,13 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T043s [P] Strengthen Flask service-layer validation and native tests so explicit null descriptions/tags and null tag elements raise validation errors instead of being defaulted or discarded
 - [x] T043t [P] Tighten shared contract assertions so unknown fields on create, update, and state movement require exactly HTTP 400, and add direct null-field parity cases for title, description, tags, state, and tag elements
 - [x] T043u [P] Align Java invalid workflow-state handling with the shared contract: preserve state values as request strings at the Java boundary, return HTTP 422 `application/problem+json` for invalid state values on update and state movement, return HTTP 404 only when the task is missing, and add native plus shared contract tests covering both outcomes
+- [x] T043v [P] Configure frontend/typescript-react/vite.config.ts with a `0.0.0.0` dev host and `/api` proxy targeting `VITE_PROXY_TARGET` (defaulting to `http://127.0.0.1:5000`) so LAN browser origins do not require DHCP-assigned CORS entries
+- [x] T043w [P] Configure frontend/typescript-vue/vite.config.ts with the same `0.0.0.0` dev host, `/api` proxy, and configurable `VITE_PROXY_TARGET` behavior as the React frontend
+- [x] T043x [P] Update frontend/typescript-react/src/services/api.ts and frontend/typescript-vue/src/services/api.ts to use relative `/api/v1` paths when `VITE_BACKEND_BASE_URL` is unset, preserving absolute URL support for deployments that intentionally use cross-origin backends
+- [x] T043y [P] Update frontend/typescript-react/.env.example, frontend/typescript-vue/.env.example, frontend/typescript-react/README.md, and frontend/typescript-vue/README.md to document `VITE_PROXY_TARGET`, relative API paths, same-machine and separate-machine proxy targets, and LAN browsing without hardcoded router addresses
+- [x] T043z Update tests/e2e/pairing-matrix.json and scripts/run-pairing-tests.ps1 so each pairing passes an isolated backend URL as `VITE_PROXY_TARGET`, verifies the frontend through its LAN-capable origin, and does not embed a DHCP-assigned backend IP in browser API requests
+- [x] T043aa [P] Add frontend/typescript-react/src/services/__tests__/api-config.test.ts and frontend/typescript-vue/src/services/__tests__/api-config.test.ts covering relative API requests by default, configurable absolute backend URLs, and proxy-compatible `/api` paths
+- [x] T043ab Add a documented LAN smoke check in tests/e2e/ or tests/contract/ that loads each Vite frontend through `http://<host-lan-address>:<frontend-port>`, confirms `/api/v1/health` succeeds through the proxy, and confirms no CORS failure occurs for the changing LAN origin
 
 ---
 

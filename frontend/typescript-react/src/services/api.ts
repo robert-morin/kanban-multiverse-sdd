@@ -1,9 +1,11 @@
 import type { Board, Task, TechnologyMetadata, WorkflowState } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_BACKEND_BASE_URL || 'http://localhost:8080';
+export function resolveApiUrl(path: string): string {
+  return `${import.meta.env.VITE_BACKEND_BASE_URL || ''}${path}`;
+}
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(resolveApiUrl(path), {
     ...init,
     headers: {
       'Content-Type': 'application/json',
