@@ -267,9 +267,10 @@ description: "Implementation tasks for Kanban Technology Showcase feature"
 - [x] T114 Create frontend/typescript-vue/Dockerfile: Node.js 24 base image, npm install, npm run build (production build), serve compiled assets on configured port, pass environment variables matching React variant
 - [x] T115 [P] Create backend/java-spring-boot/docker-run.ps1 documenting: docker build command, environment variables (e.g., ALLOWED_ORIGINS, PORT), example run command, exposed port, and health check command
 - [x] T116 [P] Create backend/python-flask/docker-run.ps1 documenting build, environment variables, example run, port, and health check
-- [x] T117 [P] Create frontend/typescript-react/docker-run.ps1 documenting build, environment variables (BACKEND_BASE_URL, technology metadata), example run, port, and verification command
-- [x] T118 [P] Create frontend/typescript-vue/docker-run.ps1 documenting build, environment variables, example run, port, and verification command
+- [x] T117 [P] Create frontend/typescript-react/docker-run.ps1 documenting build, runtime `BACKEND_URL`, technology metadata, example run, port, and verification of `/` plus proxied `/api/v1/health`
+- [x] T118 [P] Create frontend/typescript-vue/docker-run.ps1 documenting build, runtime `BACKEND_URL`, technology metadata, example run, port, and verification of `/` plus proxied `/api/v1/health`
 - [x] T119 [P] Create tests/docker/smoke.ps1 (PowerShell) to build and smoke-test each variant: build image, start container with health check, call one endpoint (e.g., `GET /api/v1/health` for backends, `GET /` for frontends), verify 200 response or expected payload, stop container, report success/failure
+- [x] T119a [P] Configure frontend/typescript-react/nginx.conf.template and frontend/typescript-vue/nginx.conf.template to proxy `/api/` to runtime `BACKEND_URL`, and extend tests/docker/smoke.ps1 with all four containerized frontend/backend pairing checks
 
 ### Technology Metadata Runtime Configuration
 

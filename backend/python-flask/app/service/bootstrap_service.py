@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from app.domain.task import Task
@@ -15,8 +16,17 @@ class BootstrapService:
         self.service = service
 
     def load_seed_tasks(self) -> None:
-        seed_path = Path(__file__).resolve().parents[4] / "contracts" / "seed-tasks.json"
-        if not seed_path.exists():
+        configured_path = os.getenv("SEED_TASKS_PATH")
+        seed_candidates = []
+        if configured_path:
+            seed_candidates.append(Path(configured_path))
+        try:
+            seed_candidates.append(Path(__file__).resolve().parents[4] / "contracts" / "seed-tasks.json")
+        except IndexError:
+            pass
+        seed_candidates.append(Path("/app/contracts/seed-tasks.json"))
+        seed_path = next((candidate for candidate in seed_candidates if candidate.exists()), None)
+        if seed_path is None:
             raise FileNotFoundError("Canonical seed fixture not found")
 
         with seed_path.open("r", encoding="utf-8") as handle:

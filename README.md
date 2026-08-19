@@ -94,6 +94,8 @@ The canonical contract is in [specs/001-kanban-technology-showcase/contracts/ope
 - Smoke tests: PowerShell script in [tests/docker/smoke.ps1](tests/docker/smoke.ps1)
 - Pairing runner: [scripts/run-pairing-tests.ps1](scripts/run-pairing-tests.ps1)
 
+Production frontend containers serve the React or Vue build through nginx and proxy `/api/` to the backend configured by the runtime `BACKEND_URL` environment variable. The Docker smoke suite verifies both the static shell and the API proxy for all four frontend/backend pairings.
+
 ## Success criteria
 
 The project aims to keep all four frontend/backend pairings functionally equivalent, preserve canonical seed data, and expose accurate technology metadata in the UI.

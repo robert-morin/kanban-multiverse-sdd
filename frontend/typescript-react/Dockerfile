@@ -1,10 +1,11 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 
-COPY package*.json ./
+COPY frontend/typescript-react/package*.json ./
 RUN npm install
 
-COPY . .
+COPY frontend/typescript-react/ ./
+COPY frontend/shared /shared
 
 ARG VITE_BACKEND_BASE_URL=
 ARG VITE_FRONTEND_NAME=React
@@ -24,17 +25,10 @@ FROM nginx:1.27-alpine
 WORKDIR /usr/share/nginx/html
 
 COPY --from=build /app/dist .
+COPY frontend/typescript-react/nginx.conf.template /etc/nginx/templates/default.conf.template
 
-RUN printf '%s\n' \
-  'server {' \
-  '  listen 3000;' \
-  '  server_name _;' \
-  '  root /usr/share/nginx/html;' \
-  '  index index.html;' \
-  '  location / {' \
-  '    try_files $uri $uri/ /index.html;' \
-  '  }' \
-  '}' > /etc/nginx/conf.d/default.conf
+ENV BACKEND_URL=http://host.docker.internal:5000
+ENV NGINX_ENVSUBST_VARS='$BACKEND_URL'
 
 EXPOSE 3000
 
